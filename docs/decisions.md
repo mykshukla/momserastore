@@ -1,0 +1,85 @@
+# Decisions log
+
+Every decision that adds to, or interprets, `docs/SRS.pdf` or `docs/BLUEPRINT.pdf` is recorded here,
+with its date and who made it. Library choices go here too (CLAUDE.md, "Stack").
+
+## Decided
+
+### D-001 Admin users, custom roles and permissions (addition beyond the SRS)
+
+- Date: 24 Nov 2026. Decided by: owner.
+- SRS reference: section 8 lists `ADMIN_USER.role`; section 9.3 asks for server-side authorization on
+  every admin endpoint. The SRS does not define roles or permissions. This is an addition.
+- What is built:
+  - Permission-based access control. Each permission is one fixed key defined in code (for example
+    `products.edit`, `products.publish`, `enquiries.view`, `enquiries.view_contact`,
+    `enquiries.export`, `settings.edit`, `users.manage`, `audit.view`).
+  - Roles are stored in the database. The owner can create, rename and delete roles and tick
+    permissions for each role ("custom roles").
+  - Seeded roles: Owner, Manager, Catalogue staff, Enquiry staff.
+  - The Owner role is a system role: it always holds every permission, cannot be edited or deleted,
+    and the last active Owner cannot be removed, demoted or deactivated.
+  - A role that is still assigned to a user cannot be deleted.
+  - Users: the owner creates staff users with a one-time temporary password that must be changed
+    at first login (no default passwords). Owner can change role, reset password, deactivate, and
+    sign a user out everywhere. Deactivation ends all that user's sessions at once.
+  - Activity log (`audit_log`, append-only): who changed what and when, with before and after values,
+    for products, categories, prices, enquiry status, settings, content, users and roles.
+  - Whether an enquiry's full mobile number and email are shown is controlled by the
+    `enquiries.view_contact` permission; without it they are masked.
+- Enforcement: every admin page, admin API route and server action checks the specific permission on
+  the server, not only that someone is logged in. The UI hides what a user may not do, but the server
+  check is the real control.
+- Built in: S1.2 (tables and seed) and S1.3 (guard, Users, Roles, Activity log screens). Later
+  prompts attach the right permission to each new screen and endpoint.
+
+### D-003 Admin navigation: Administrator and Settings menus
+
+- Date: 24 Nov 2026. Decided by: owner.
+- The admin sidebar has these top-level items: Dashboard, Products, Categories, Enquiries, Content,
+  Administrator, Settings. No tabs inside pages for these areas; each submenu item is its own page
+  with its own URL.
+- **Administrator** (expandable) submenus:
+  - Users: list, add, edit role, reset password, deactivate, sign out everywhere.
+  - Roles: list, create, rename, delete custom roles.
+  - Rights: one matrix of every permission against every role, ticked per role.
+  - Activity log: who changed what and when, filterable by user, area and date.
+  - Login history: successful and failed logins, with time and IP (no passwords ever logged).
+- **Settings** (expandable): everything the owner needs to run the site without a developer.
+  Submenus:
+  - Business details: store name, phone, WhatsApp number, business email, address, logo choice.
+  - Enquiry rules: MOV amount and on/off; which availability statuses can be enquired; accepted
+    mobile number formats; enquiry number prefix; WhatsApp-offers tick on/off.
+  - Price ranges: Shop by Price ranges (last range may have no upper limit).
+  - Notifications: where new-enquiry alerts go, and the list of failed alerts with retry.
+  - Home and pages: links to edit home sections, About, Contact and the four policy pages.
+  - SEO and social: default title, description and share image.
+  - Security: session length, login attempt limit, temporary-password rules.
+- Each Settings submenu has its own permission (for example `settings.enquiry_rules`,
+  `settings.business`), so a Manager can be allowed some settings and not others.
+- Every settings change is saved to the activity log with before and after values.
+- Menu items a user has no permission for are hidden; the server still checks (CLAUDE.md rule 9).
+- Build order: the sidebar with both menus is built in S1.3 together with Users, Roles, Rights,
+  Activity log and Login history. Settings submenus are filled in the phase that needs them
+  (Enquiry rules in S2.1, Notifications in S2.2, the rest in S3.1); until then they are not shown.
+- Effect on open questions: questions 1, 3 and 5 below become settings. The owner still chooses the
+  starting value; the proposals there are used as seed defaults unless the owner says otherwise.
+
+### D-002 Stack interpretations (proposed, confirm or change)
+
+- Admin sessions: own implementation (session table + secure HTTP-only cookie, Argon2 via
+  `@node-rs/argon2`), not Better Auth.
+- Rate limiting for login and public enquiry endpoints: counters in PostgreSQL (no Redis).
+- UI components: shadcn/ui (listed in the blueprint, not in CLAUDE.md's stack).
+
+## Open questions (owner to answer before the step named)
+
+1. Availability rule (before S2.1): which availability statuses block an enquiry? Proposal: block
+   "Out of Stock", allow "Enquire for availability".
+2. Variants (before S2.1): does the customer choose a variant in the Enquiry List, and does a
+   variant's additional price count towards the indicative value and MOV?
+3. Enquiry number format (before S2.2). Proposal: `ME-2026-00001`.
+4. New-enquiry alert channel (before S2.2): email (which provider or SMTP?) or something else.
+5. Mobile number format (before S2.2): Indian numbers only, or international too?
+6. Logo usage (before S1.5): horizontal `logo-new.png` in the header, transparent square
+   `logo-1024x1024-transparent.png` for the icon and social image?
