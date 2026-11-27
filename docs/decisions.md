@@ -72,6 +72,23 @@ with its date and who made it. Library choices go here too (CLAUDE.md, "Stack").
 - Rate limiting for login and public enquiry endpoints: counters in PostgreSQL (no Redis).
 - UI components: shadcn/ui (listed in the blueprint, not in CLAUDE.md's stack).
 
+### D-004 Project skeleton choices (S1.1)
+
+- Date: 27 Nov 2026. Decided by: Claude Code during S1.1; change on request.
+- Next.js 16.4 from `create-next-app` with its defaults kept: Cache Components and Partial
+  Prefetching on, Tailwind CSS v4 through the `@tailwindcss/turbopack` loader, ESLint 9.
+  The scaffold's `AGENTS.md` is kept, as CLAUDE.md asks.
+- PostgreSQL driver: `postgres` (postgres.js), the driver Drizzle documents for `drizzle-orm/postgres-js`.
+- Local database: `postgres:17-alpine` in Docker Compose on host port 5433, because this machine
+  already runs a PostgreSQL on 5432.
+- Environment: `.env` (not committed); `.env.example` is committed. drizzle-kit reads `.env` with
+  Node's built-in `process.loadEnvFile`, so no `dotenv` dependency.
+- Vitest runs in the Node environment only (business rules in `src/modules`); no jsdom or Testing
+  Library until a component test needs them. `@types/node` raised to v22 to match Node 22 and Vitest.
+- Playwright starts with two projects, phone (Pixel 7) and desktop Chrome; tablet comes in S3.2.
+- Fonts: the scaffold's Geist stays for now. Heading font is still to be chosen with the owner.
+- Favicon: `src/app/icon.png` is an unchanged copy of `public/brand/logo-1024x1024-transparent.png`.
+
 ## Open questions (owner to answer before the step named)
 
 1. Availability rule (before S2.1): which availability statuses block an enquiry? Proposal: block
