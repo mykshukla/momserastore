@@ -34,7 +34,9 @@ Zod, Vitest, Playwright. Package manager: pnpm. Local database: Docker Compose.
 - `pnpm dev`: run the site locally
 - `pnpm test`: unit and integration tests
 - `pnpm test:e2e`: Playwright tests
+- `pnpm db:up` / `pnpm db:down`: start or stop the local database (Docker); `pnpm test` needs it running
 - `pnpm db:generate` / `pnpm db:migrate`: every schema change goes through a migration
+- `pnpm db:seed`: load starting data (safe to run again)
 - `pnpm lint && pnpm typecheck`: must pass before a task is called done
 
 ## Layout

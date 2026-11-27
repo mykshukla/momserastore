@@ -89,6 +89,29 @@ with its date and who made it. Library choices go here too (CLAUDE.md, "Stack").
 - Fonts: the scaffold's Geist stays for now. Heading font is still to be chosen with the owner.
 - Favicon: `src/app/icon.png` is an unchanged copy of `public/brand/logo-1024x1024-transparent.png`.
 
+### D-005 Database schema choices (S1.2)
+
+- Date: 27 Nov 2026. Decided by: Claude Code during S1.2; change on request.
+- IDs are integer identity columns. Timestamps are `timestamptz` (UTC).
+- Money columns are `numeric(12,2)` read as strings. Checks only set lower bounds (price, MRP,
+  variant extra price and range minimum are `>= 0`; MOQ and quantities `>= 1`); there is no upper
+  limit anywhere. The maximum a `numeric(12,2)` can hold (9,999,999,999.99) is technical capacity.
+- Settings are one row per key with a JSON value; money values are strings (`"199.00"`).
+  A small custom `jsonb` column type is used because Drizzle's own `jsonb()` with postgres.js parses
+  string values twice (`"199.00"` came back as the number `199`).
+- `audit_log` is append-only, enforced by a database trigger (UPDATE, DELETE and TRUNCATE are refused).
+- Admin sessions store only a SHA-256 of the cookie token.
+- Additions to the SRS 8 table list: `slug` on category and product (SEO URLs, SRS 9.4),
+  `image_alt` on category, `display_order` on product and variant, `price_range` (blueprint 6.1),
+  `enquiry.type` and bulk fields (SRS 4.5), `enquiry.marketing_consent` (blueprint addition),
+  `role`, `role_permission`, `admin_session`, `audit_log`, `admin_user.must_change_password` and
+  `last_login_at` (D-001).
+- Seed (`pnpm db:seed`, safe to run again; never overwrites owner changes): MOV 199 enabled, the six
+  SRS 3.2 categories, the five SRS 3.3 price ranges (last one open-ended), and the four roles.
+- Scripts run with `tsx` (needed for the seed and, in S1.3, the create-first-owner command).
+- Tests use a separate database (`<name>_test`), migrated before every run; each test runs in a
+  transaction that is rolled back. `pnpm test` therefore needs `pnpm db:up` first.
+
 ## Open questions (owner to answer before the step named)
 
 1. Availability rule (before S2.1): which availability statuses block an enquiry? Proposal: block
@@ -100,3 +123,13 @@ with its date and who made it. Library choices go here too (CLAUDE.md, "Stack").
 5. Mobile number format (before S2.2): Indian numbers only, or international too?
 6. Logo usage (before S1.5): horizontal `logo-new.png` in the header, transparent square
    `logo-1024x1024-transparent.png` for the icon and social image?
+
+7. Zero price (before S1.4): may a product be priced ₹0? The schema allows `>= 0` for now.
+8. Category depth (before S1.4): only category → subcategory (two levels), or deeper? The schema
+   allows any depth; S1.4 will limit it to two levels unless the owner says otherwise.
+9. Products in a parent category (before S1.4): may a product sit directly in a top category, or
+   only in a subcategory when the category has subcategories? The schema allows either.
+10. Deactivated category (before S1.5): are its published products hidden from the public site too?
+11. Default availability of a new product (before S1.4): set to "Available" for now.
+12. MRP lower than selling price (before S1.4): reject, or allow? Not checked for now.
+13. SKU: assumed unique when given (SRS says optional). Confirm.
