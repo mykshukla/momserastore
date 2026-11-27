@@ -46,3 +46,6 @@ next-env.d.ts
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# uploaded media (local storage adapter, MEDIA_DIR)
+/storage

@@ -142,6 +142,48 @@ with its date and who made it. Library choices go here too (CLAUDE.md, "Stack").
 - Known limit: per-IP limits trust `X-Forwarded-For`; the S3.3 deployment guide must make the
   reverse proxy overwrite it.
 
+### D-007 Catalogue rules answered by the owner (before S1.4)
+
+- Date: 27 Nov 2026. Decided by: owner (open questions 7, 8, 9, 10, 11, 12, 13).
+- Minimum selling price is ₹1 (no ₹0 or paise-only prices). Still no maximum.
+- Categories have exactly two levels: category → subcategory. A subcategory cannot have children.
+- A product may sit in a top category or in a subcategory. A top category's page shows the products
+  of the category and of its subcategories.
+- Deactivating a category hides it and all its products (including those in its subcategories)
+  from the public site and API. Product statuses are not changed, so reactivating brings them back.
+- A new product's availability defaults to "Available".
+- MRP, when given, cannot be lower than the selling price.
+- SKU is optional, but when given it is unique.
+- S1.4 changes the database checks to match (selling price `>= 1`, MRP `>= selling price`).
+
+### D-008 Catalogue and media (S1.4)
+
+- Date: 27 Nov 2026. Decided by: Claude Code during S1.4; change on request.
+- Library added: `sharp` 0.35 (CLAUDE.md names it for image resizing; checked its current API).
+- Uploads: JPG, PNG or WebP only, up to 5 MB, one image per upload with required alt text. The
+  extension, the declared type and the real content (read by sharp) must all agree, so an `.exe`
+  or an SVG renamed to `.jpg` is refused. Every image is re-encoded by sharp to WebP, at most
+  1600 px on its longest side, without metadata; the uploaded bytes are never stored.
+- Storage adapter: local disk (`MEDIA_DIR`, default `storage/media`, git-ignored). File names are
+  random and made by the server; reads refuse any other key shape (no path tricks). Images are
+  served by `/media/...` with a one-year cache. The S3-compatible adapter comes with hosting in S3.3.
+- Server Actions accept bodies up to 6 MB (`next.config.ts`) for the image upload.
+- Admin forms keep what was typed when the server answers with an error (no automatic React reset).
+- Prices: only `>= 1` and `MRP >= selling price` (D-007); no maximum anywhere. Amounts are checked
+  and compared as integer paise and stored as exact strings. The amount format allows up to
+  10 rupee digits, which is the `numeric(12,2)` capacity, not a business limit.
+- SKU is stored in capital letters, so `btl-01` and `BTL-01` count as the same SKU.
+- Product web addresses come from the name; a repeated name gets `-2`, `-3`. Category names must
+  be unique (their web address would clash).
+- New products are saved as drafts. Publish, move to draft and deactivate need
+  `products.publish`; editing details, images and variants needs `products.edit`; categories need
+  `categories.manage`. Every change writes an activity log entry.
+- Reordering (categories and images) uses "Move up / Move down" buttons, which work by keyboard.
+- Categories cannot be deleted in S1.4 (the SRS asks for activate and deactivate); category images
+  are not built yet (no screen uses them before the home page in S3.1).
+- Admin API: `GET`/`POST /api/v1/admin/products`, `PUT /api/v1/admin/products/{id}`,
+  `PATCH /api/v1/admin/products/{id}/status`, all through the same guard as the admin pages.
+
 ## Open questions (owner to answer before the step named)
 
 1. Availability rule (before S2.1): which availability statuses block an enquiry? Proposal: block
@@ -153,13 +195,3 @@ with its date and who made it. Library choices go here too (CLAUDE.md, "Stack").
 5. Mobile number format (before S2.2): Indian numbers only, or international too?
 6. Logo usage (before S1.5): horizontal `logo-new.png` in the header, transparent square
    `logo-1024x1024-transparent.png` for the icon and social image?
-
-7. Zero price (before S1.4): may a product be priced ₹0? The schema allows `>= 0` for now.
-8. Category depth (before S1.4): only category → subcategory (two levels), or deeper? The schema
-   allows any depth; S1.4 will limit it to two levels unless the owner says otherwise.
-9. Products in a parent category (before S1.4): may a product sit directly in a top category, or
-   only in a subcategory when the category has subcategories? The schema allows either.
-10. Deactivated category (before S1.5): are its published products hidden from the public site too?
-11. Default availability of a new product (before S1.4): set to "Available" for now.
-12. MRP lower than selling price (before S1.4): reject, or allow? Not checked for now.
-13. SKU: assumed unique when given (SRS says optional). Confirm.

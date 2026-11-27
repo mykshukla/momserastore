@@ -26,7 +26,7 @@ export default defineConfig({
   webServer: {
     command: `pnpm build && pnpm start --port ${PORT}`,
     url: `http://localhost:${PORT}/admin/login`,
-    env: { DATABASE_URL: E2E_DATABASE_URL },
+    env: { DATABASE_URL: E2E_DATABASE_URL, MEDIA_DIR: "storage/e2e-media" },
     reuseExistingServer: false,
     timeout: 240_000,
   },

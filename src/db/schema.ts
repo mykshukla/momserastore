@@ -93,8 +93,9 @@ export const product = pgTable(
   },
   (t) => [
     // Only lower bounds: there is no upper price limit anywhere (CLAUDE.md rule 3).
-    check("product_selling_price_non_negative", sql`${t.sellingPrice} >= 0`),
-    check("product_mrp_non_negative", sql`${t.mrp} is null or ${t.mrp} >= 0`),
+    // D-007: at least ₹1, and MRP (when given) never below the selling price.
+    check("product_selling_price_min_one", sql`${t.sellingPrice} >= 1`),
+    check("product_mrp_not_below_price", sql`${t.mrp} is null or ${t.mrp} >= ${t.sellingPrice}`),
     check("product_minimum_quantity_positive", sql`${t.minimumQuantity} >= 1`),
     // Filters from SRS 3.4: category, price, featured / new, availability; public lists show published only.
     index("product_status_category_idx").on(t.productStatus, t.categoryId),

@@ -9,6 +9,11 @@ const ADMIN_PAGES = [
   "/admin/administrator/rights",
   "/admin/administrator/activity-log",
   "/admin/administrator/login-history",
+  "/admin/catalogue/products",
+  "/admin/catalogue/products/new",
+  "/admin/catalogue/products/1",
+  "/admin/catalogue/categories",
+  "/admin/catalogue/categories/1",
   "/admin/change-password",
 ];
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, type ReactNode } from "react";
+import { startTransition, useActionState, useEffect, useRef, type ReactNode } from "react";
 import type { ActionState } from "../actions";
 import { ui } from "./styles";
 
@@ -12,20 +12,32 @@ type Props = {
   confirmText?: string;
   variant?: "primary" | "secondary" | "danger" | "plain";
   className?: string;
+  /** Clear the fields after a successful submit (for "add" forms such as an image upload). */
+  resetOnSuccess?: boolean;
 };
 
 /** A form for a server action that shows its error, notice or one-time temporary password. */
-export function ActionForm({ action, submitLabel, children, confirmText, variant = "primary", className }: Props) {
+export function ActionForm({ action, submitLabel, children, confirmText, variant = "primary", className, resetOnSuccess }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
+  const form = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (state.redirectTo) window.location.assign(state.redirectTo); // full load, see ActionState
   }, [state.redirectTo]);
+  useEffect(() => {
+    if (resetOnSuccess && state.notice && !state.error) form.current?.reset();
+  }, [state, resetOnSuccess]);
   return (
     <form
-      action={formAction}
+      ref={form}
+      method="post" // before hydration, never put typed values (passwords) in the URL
       className={className}
+      // Submitted by hand, not through `action`, so React does not clear what was typed when the
+      // server answers with an error.
       onSubmit={(e) => {
-        if (confirmText && !window.confirm(confirmText)) e.preventDefault();
+        e.preventDefault();
+        if (confirmText && !window.confirm(confirmText)) return;
+        const data = new FormData(e.currentTarget);
+        startTransition(() => formAction(data));
       }}
     >
       {children}

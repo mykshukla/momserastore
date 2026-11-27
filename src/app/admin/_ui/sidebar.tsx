@@ -9,6 +9,11 @@ import { ui } from "./styles";
 
 type Item = { href: string; label: string; permission: Permission };
 
+const CATALOGUE: Item[] = [
+  { href: "/admin/catalogue/products", label: "Products", permission: "products.view" },
+  { href: "/admin/catalogue/categories", label: "Categories", permission: "categories.manage" },
+];
+
 // D-003. Items appear here as their pages are built; a hidden item is still refused by the server.
 const ADMINISTRATOR: Item[] = [
   { href: "/admin/administrator/users", label: "Users", permission: "users.manage" },
@@ -50,6 +55,7 @@ export function Sidebar({ actor }: { actor: AdminActor }) {
           <NavLink href="/admin">Dashboard</NavLink>
         </li>
       </ul>
+      <Group title="Catalogue" items={CATALOGUE} actor={actor} />
       <Group title="Administrator" items={ADMINISTRATOR} actor={actor} />
       <Group title="Settings" items={SETTINGS} actor={actor} />
       <div className="mt-auto border-t border-white/15 pt-3 text-sm text-purple-100">

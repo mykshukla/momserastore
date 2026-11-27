@@ -1,7 +1,7 @@
 "use server";
 
-import { refresh } from "next/cache";
 import { db } from "@/db";
+import { run, text, type ActionState } from "./action-helpers";
 import { AppError } from "@/modules/auth/errors";
 import { login } from "@/modules/auth/login";
 import {
@@ -17,28 +17,10 @@ import { createRole, deleteRole, listRoles, updateRole } from "@/modules/auth/ro
 import { revokeSession } from "@/modules/auth/session";
 import { changeOwnPassword, changeUserRole, createUser, resetUserPassword, setUserStatus, signOutEverywhere } from "@/modules/auth/users";
 
+export type { ActionState };
+
 // Thin layer: every action checks login here and the permission inside the module it calls.
 
-/**
- * `redirectTo` makes the form do a full page load. Used whenever who is logged in changes (login,
- * logout, password change): a soft navigation could replay the browser's cached admin pages from
- * before the change (seen in e2e: /admin served the old redirect to /admin/change-password).
- */
-export type ActionState = { error?: string; notice?: string; temporaryPassword?: string; forUser?: string; redirectTo?: string };
-
-/** Runs a change, turns rule errors into a message, and refreshes the page. */
-async function run(fn: () => Promise<ActionState | void>): Promise<ActionState> {
-  try {
-    const result = await fn();
-    refresh();
-    return result ?? { notice: "Saved." };
-  } catch (e) {
-    if (e instanceof AppError) return { error: e.message };
-    throw e; // includes Next's redirect signal
-  }
-}
-
-const text = (fd: FormData, key: string) => String(fd.get(key) ?? "");
 const permissionsFrom = (fd: FormData, key: string) =>
   fd.getAll(key).map(String).filter((p): p is Permission => (PERMISSIONS as readonly string[]).includes(p));
 

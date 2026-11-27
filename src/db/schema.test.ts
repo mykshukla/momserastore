@@ -46,17 +46,24 @@ describe("product prices (SRS 2.3, 12)", () => {
 
   it("keeps money exact (no float drift)", () =>
     inRollback(async (tx) => {
-      await aProduct(tx, "0.10");
+      await aProduct(tx, "1.10");
       const [{ total }] = await tx.execute<{ total: string }>(
         sql`select (sum(${product.sellingPrice}) * 3)::text as total from ${product}`,
       );
-      expect(total).toBe("0.30");
+      expect(total).toBe("3.30");
     }));
 
-  it("rejects a negative price and an MRP below zero", async () => {
-    await expectDbError(inRollback((tx) => aProduct(tx, "-1").then(() => {})), /product_selling_price_non_negative/);
-    await expectDbError(inRollback((tx) => aProduct(tx, "10", { mrp: "-5" }).then(() => {})), /product_mrp_non_negative/);
+  it("rejects a price below ₹1 and an MRP below the selling price (D-007)", async () => {
+    await expectDbError(inRollback((tx) => aProduct(tx, "0.99").then(() => {})), /product_selling_price_min_one/);
+    await expectDbError(inRollback((tx) => aProduct(tx, "-1").then(() => {})), /product_selling_price_min_one/);
+    await expectDbError(inRollback((tx) => aProduct(tx, "10", { mrp: "9.99" }).then(() => {})), /product_mrp_not_below_price/);
   });
+
+  it("accepts ₹1 exactly and an MRP equal to the price", () =>
+    inRollback(async (tx) => {
+      expect((await aProduct(tx, "1")).sellingPrice).toBe("1.00");
+      expect((await aProduct(tx, "10", { mrp: "10" })).mrp).toBe("10.00");
+    }));
 });
 
 describe("product defaults and MOQ (SRS 2.2, 3.5)", () => {
