@@ -5,9 +5,10 @@ import { businessSetting, category, priceRange, role, rolePermission } from "./s
 // Starting data only. Every value here can be changed later in the admin panel;
 // running the seed again never overwrites what the owner changed.
 
-const SETTINGS: Record<string, unknown> = {
+export const SETTINGS: Record<string, unknown> = {
   "mov.amount": "199.00", // the only place 199 appears in the code (CLAUDE.md rule 1)
   "mov.enabled": true,
+  "enquiry.blocked_availability": ["out_of_stock"], // D-011
 };
 
 // SRS 3.2 example categories: a starting point, not a closed list.

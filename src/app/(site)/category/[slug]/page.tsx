@@ -4,6 +4,7 @@ import { Filters, queryOf } from "../../_ui/filters";
 import { ProductGrid } from "../../_ui/product-grid";
 import { site } from "../../_ui/styles";
 import { db } from "@/db";
+import { getEnquiryRules } from "@/modules/settings/enquiry-rules";
 import { getPublicCategory, listPublicPriceRanges, listPublicProducts, publicFiltersFrom } from "@/modules/catalogue/public";
 
 export const instant = false;
@@ -14,7 +15,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
   if (!category) notFound();
   const query = queryOf(await searchParams);
   const filters = { ...publicFiltersFrom((k) => query[k]), categoryId: category.id };
-  const [result, priceRanges] = await Promise.all([listPublicProducts(db, filters), listPublicPriceRanges(db)]);
+  const [result, priceRanges, rules] = await Promise.all([listPublicProducts(db, filters), listPublicPriceRanges(db), getEnquiryRules(db)]);
 
   return (
     <div className="space-y-5">
@@ -57,7 +58,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
         </nav>
       )}
       <Filters filters={filters} priceRanges={priceRanges} />
-      <ProductGrid result={result} query={query} />
+      <ProductGrid result={result} query={query} blocked={rules.blockedAvailability} />
     </div>
   );
 }

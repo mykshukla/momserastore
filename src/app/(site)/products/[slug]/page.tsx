@@ -1,17 +1,20 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AddToEnquiryList } from "../../_ui/enquiry-buttons";
 import { site } from "../../_ui/styles";
 import { db } from "@/db";
 import { AVAILABILITY_LABEL, rupees, showMrp } from "@/modules/catalogue/format";
 import { getPublicProduct } from "@/modules/catalogue/public";
+import { getEnquiryRules } from "@/modules/settings/enquiry-rules";
 
 export const instant = false;
 
-/** SRS 3.5 product details. The Enquire action and Enquiry List arrive in S2.1. */
+/** SRS 3.5 product details, with "Add to Enquiry List" (SRS 4.1). */
 export default async function ProductPage({ params }: PageProps<"/products/[slug]">) {
   const p = await getPublicProduct(db, { slug: (await params).slug });
   if (!p) notFound();
+  const blocked = (await getEnquiryRules(db)).blockedAvailability.includes(p.availabilityStatus);
   const [main, ...more] = p.images;
   const crumbs = [...(p.category.parent ? [p.category.parent] : []), p.category];
 
@@ -89,6 +92,15 @@ export default async function ProductPage({ params }: PageProps<"/products/[slug
                 ))}
               </ul>
             </section>
+          )}
+          {blocked ? (
+            <p className="text-sm text-red-800">This product can&apos;t be added to an enquiry right now.</p>
+          ) : (
+            <AddToEnquiryList
+              productId={p.id}
+              minimumQuantity={p.minimumQuantity}
+              variants={p.variants.map((v) => ({ id: v.id, label: `${v.name}: ${v.value}${v.additionalPrice ? ` (+${rupees(v.additionalPrice)})` : ""}` }))}
+            />
           )}
           {p.description && <div className="max-w-prose whitespace-pre-line text-neutral-800">{p.description}</div>}
           <p className="text-xs text-neutral-600">Prices are indicative. The store confirms price, quantity and delivery with you directly.</p>

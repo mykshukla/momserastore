@@ -1,9 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
+import { EnquiryListLink } from "./_ui/enquiry-buttons";
 import { site } from "./_ui/styles";
 
 // Header and footer for the public site. Contact details, WhatsApp and policy links come from
-// settings in S3.1; the Enquiry List link arrives with S2.1.
+// settings in S3.1.
 export default function SiteLayout({ children }: LayoutProps<"/">) {
   return (
     <>
@@ -20,6 +21,7 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
             <Link href="/shop-by-price" className={site.navLink}>
               Shop by price
             </Link>
+            <EnquiryListLink />
           </nav>
         </div>
       </header>

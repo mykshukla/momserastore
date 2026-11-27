@@ -218,12 +218,43 @@ with its date and who made it. Library choices go here too (CLAUDE.md, "Stack").
 - Price ranges are read from the database but cannot be edited in admin until Settings ›
   Price ranges (S3.1).
 
+### D-011 Enquiry rules answered by the owner (before S2.1)
+
+- Date: 27 Nov 2026. Decided by: owner (open questions 1 and 2).
+- Availability: only "Out of stock" blocks an enquiry. "Available" and "Enquire for
+  availability" can be added to the Enquiry List and submitted. This is stored as a setting
+  (CLAUDE.md rule 6), with this as its starting value.
+- Variants: when a product has active variants, the customer chooses one in the Enquiry List. The
+  variant's extra price is added to the unit price, so it counts in the line value, the combined
+  indicative value and the MOV check. The server re-reads the variant and its price from the
+  database. The enquiry item stores the variant's name, value and price as snapshots (S2.1/S2.2
+  add these columns by migration).
+
+### D-012 Enquiry List and Enquiry rules (S2.1)
+
+- Date: 27 Nov 2026. Decided by: Claude Code during S2.1; change on request.
+- The Enquiry List is kept in the visitor's browser (`localStorage`), holding only product id,
+  option (variant) id and quantity. No login, nothing reserved, nothing saved on the server.
+- Every price, MOQ, availability and total shown in the list comes from
+  `POST /api/v1/enquiry-list/check` (an addition to SRS 7.2), which runs the same validation the
+  enquiry submission will run in S2.2 (`src/modules/enquiries/validate.ts`). Anything else the
+  browser sends is ignored. It refuses cross-site requests and saves nothing.
+- Checks, in SRS 4.2 order: product is public (D-010), not blocked by availability (setting),
+  option chosen when the product has options, quantity at least the product's MOQ, then the
+  combined value against the MOV when MOV is on. MOV is checked once every line is valid.
+  Messages name the product and the numbers; a product that is not public is never named.
+- Money is computed in integer paise with BigInt: exact, no maximum. A list larger than the
+  database can store (₹9,99,99,99,999.99) is refused as too large; at most 100 lines per list.
+- Adding a product that is already in the list sets its new quantity (it does not add to it).
+- The product card "Enquire" adds the product's minimum quantity; a product with options sends
+  the visitor to its page to choose one. Blocked products show no Enquire action.
+- Settings › Enquiry rules (`settings.enquiry_rules`): MOV amount (at least ₹1; switch it off
+  instead of 0), MOV on/off, and which availability statuses block an enquiry. Stored in
+  `business_setting`, read fresh on every check, logged in the activity log.
+- Not in S2.1: the enquiry form, saving, the enquiry number and the WhatsApp link (S2.2).
+
 ## Open questions (owner to answer before the step named)
 
-1. Availability rule (before S2.1): which availability statuses block an enquiry? Proposal: block
-   "Out of Stock", allow "Enquire for availability".
-2. Variants (before S2.1): does the customer choose a variant in the Enquiry List, and does a
-   variant's additional price count towards the indicative value and MOV?
-3. Enquiry number format (before S2.2). Proposal: `ME-2026-00001`.
-4. New-enquiry alert channel (before S2.2): email (which provider or SMTP?) or something else.
-5. Mobile number format (before S2.2): Indian numbers only, or international too?
+1. Enquiry number format (before S2.2). Proposal: `ME-2026-00001`.
+2. New-enquiry alert channel (before S2.2): email (which provider or SMTP?) or something else.
+3. Mobile number format (before S2.2): Indian numbers only, or international too?

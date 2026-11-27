@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, gte, ilike, isNull, lte, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, ilike, inArray, isNull, lte, or, sql, type SQL } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import type { DbOrTx } from "@/db";
 import { category, priceRange, product, productImage, productVariant } from "@/db/schema";
@@ -124,6 +124,8 @@ export async function listPublicProducts(db: DbOrTx, f: PublicProductFilters = {
       isFeatured: product.isFeatured,
       isNew: product.isNew,
       image: firstImage,
+      hasVariants: sql<boolean>`exists(select 1 from ${productVariant}
+        where ${productVariant.productId} = ${product.id} and ${productVariant.status} = 'active')`,
     })
     .from(product)
     .innerJoin(category, eq(category.id, product.categoryId))
@@ -187,6 +189,40 @@ export async function getPublicProduct(db: DbOrTx, by: { id: number } | { slug: 
     images,
     variants,
   };
+}
+
+/**
+ * Prices, MOQ and active variants of the given products, read fresh for an enquiry (SRS 4.2).
+ * Products that are not public are simply missing from the result.
+ */
+export async function loadEnquirableProducts(db: DbOrTx, ids: number[]) {
+  if (ids.length === 0) return [];
+  const products = await db
+    .select({
+      id: product.id,
+      slug: product.slug,
+      name: product.name,
+      sellingPrice: product.sellingPrice,
+      minimumQuantity: product.minimumQuantity,
+      availabilityStatus: product.availabilityStatus,
+      image: firstImage,
+    })
+    .from(product)
+    .innerJoin(category, eq(category.id, product.categoryId))
+    .leftJoin(parent, eq(parent.id, category.parentId))
+    .where(and(productShown, inArray(product.id, ids)));
+  const variants = await db
+    .select({
+      id: productVariant.id,
+      productId: productVariant.productId,
+      name: productVariant.variantName,
+      value: productVariant.variantValue,
+      additionalPrice: productVariant.additionalPrice,
+    })
+    .from(productVariant)
+    .where(and(inArray(productVariant.productId, ids), eq(productVariant.status, "active")))
+    .orderBy(asc(productVariant.displayOrder), asc(productVariant.id));
+  return products.map((p) => ({ ...p, variants: variants.filter((v) => v.productId === p.id) }));
 }
 
 // ---------- Price ranges (SRS 3.3) ----------

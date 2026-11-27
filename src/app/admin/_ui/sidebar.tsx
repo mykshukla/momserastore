@@ -22,8 +22,8 @@ const ADMINISTRATOR: Item[] = [
   { href: "/admin/administrator/activity-log", label: "Activity log", permission: "audit.view" },
   { href: "/admin/administrator/login-history", label: "Login history", permission: "audit.view" },
 ];
-// Settings submenus arrive with their phases (Enquiry rules S2.1, Notifications S2.2, the rest S3.1).
-const SETTINGS: Item[] = [];
+// Settings submenus arrive with their phases (Notifications S2.2, the rest S3.1).
+const SETTINGS: Item[] = [{ href: "/admin/settings/enquiry-rules", label: "Enquiry rules", permission: "settings.enquiry_rules" }];
 
 function Group({ title, items, actor }: { title: string; items: Item[]; actor: AdminActor }) {
   const visible = items.filter((i) => can(actor, i.permission));

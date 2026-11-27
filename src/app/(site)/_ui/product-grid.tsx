@@ -1,13 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
+import { CardEnquire } from "./enquiry-buttons";
 import { site } from "./styles";
 import { AVAILABILITY_LABEL, rupees, showMrp } from "@/modules/catalogue/format";
+import type { Availability } from "@/modules/catalogue/products";
 import type { listPublicProducts } from "@/modules/catalogue/public";
 
 type Result = Awaited<ReturnType<typeof listPublicProducts>>;
 
 /** SRS 3.4 product cards, with paging. `query` is the current filters, kept on the page links. */
-export function ProductGrid({ result, query }: { result: Result; query: Record<string, string> }) {
+export function ProductGrid({ result, query, blocked }: { result: Result; query: Record<string, string>; blocked: Availability[] }) {
   const { rows, total, page, pageSize } = result;
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const href = (p: number) => `?${new URLSearchParams({ ...query, page: String(p) })}`;
@@ -48,9 +50,14 @@ export function ProductGrid({ result, query }: { result: Result; query: Record<s
               </p>
               <p className="text-neutral-700">Minimum quantity: {p.minimumQuantity}</p>
               <p className={p.availabilityStatus === "out_of_stock" ? "text-red-800" : "text-green-800"}>{AVAILABILITY_LABEL[p.availabilityStatus]}</p>
-              <Link href={`/products/${p.slug}`} aria-label={`View details of ${p.name}`} className={`${site.link} mt-auto pt-2 font-medium`}>
-                View details
-              </Link>
+              <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-2">
+                <Link href={`/products/${p.slug}`} aria-label={`View details of ${p.name}`} className={`${site.link} font-medium`}>
+                  View details
+                </Link>
+                {!blocked.includes(p.availabilityStatus) && (
+                  <CardEnquire productId={p.id} slug={p.slug} name={p.name} minimumQuantity={p.minimumQuantity} hasVariants={p.hasVariants} />
+                )}
+              </div>
             </div>
           </li>
         ))}
