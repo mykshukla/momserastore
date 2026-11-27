@@ -2,6 +2,13 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  images: {
+    // Only our own files may be resized: product photos and the brand logos.
+    localPatterns: [
+      { pathname: "/media/**", search: "" },
+      { pathname: "/brand/**", search: "" },
+    ],
+  },
   experimental: {
     // One product image (up to 5 MB, src/modules/media/images.ts) plus form overhead per upload.
     serverActions: { bodySizeLimit: "6mb" },

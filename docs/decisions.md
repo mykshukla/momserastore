@@ -184,6 +184,40 @@ with its date and who made it. Library choices go here too (CLAUDE.md, "Stack").
 - Admin API: `GET`/`POST /api/v1/admin/products`, `PUT /api/v1/admin/products/{id}`,
   `PATCH /api/v1/admin/products/{id}/status`, all through the same guard as the admin pages.
 
+### D-009 Logo usage (before S1.5)
+
+- Date: 27 Nov 2026. Decided by: owner (open question 6).
+- Header: the horizontal logo `public/brand/logo-new.png`.
+- Browser icon and social sharing image: the transparent square logo
+  `public/brand/logo-1024x1024-transparent.png`.
+- Both are used exactly as supplied: no redrawing, recolouring, cropping or stretching.
+
+### D-010 Public catalogue (S1.5)
+
+- Date: 27 Nov 2026. Decided by: Claude Code during S1.5; change on request.
+- One module (`src/modules/catalogue/public.ts`) decides what is public: published products in an
+  active category whose parent, if any, is also active (D-007). Pages and the public API both use
+  it, and it returns only customer-facing fields (no status, order or timestamps).
+- Pages: `/products` (search, category, price range, availability, featured, new arrivals, sort,
+  24 per page), `/category/{slug}` for categories and subcategories (a top category includes its
+  subcategories' products), `/shop-by-price` (ranges from the database, each linking to
+  `/products?price={id}`), `/products/{slug}`. Filters are a plain GET form, so they work without
+  JavaScript and the URL can be shared.
+- API: `GET /api/v1/categories`, `/api/v1/products`, `/api/v1/products/{id}`,
+  `/api/v1/price-ranges`, all in the `{ ok, data }` envelope. A product that is not public gives 404.
+- No caching yet: public pages and the API read the database on every request, so a publish,
+  deactivation or hidden category shows at once. Caching is part of S3.2 (performance).
+- A missing or hidden product or category page shows "not found" with a `noindex` tag but HTTP
+  status 200: with Cache Components, Next sends the page shell before the check runs. A real 404
+  status needs a check in Proxy; decide that in S3.2 (SEO).
+- Product images on the public site go through Next's image resizer (`images.localPatterns`
+  allows only `/media/**` and `/brand/**`).
+- The header shows the horizontal logo (D-009) and links to All products and Shop by price. The
+  card and details page do not have an Enquire button yet: the Enquiry List is S2.1. Contact,
+  WhatsApp, the footer links and the real home page come in S3.1; the home page is a placeholder.
+- Price ranges are read from the database but cannot be edited in admin until Settings ›
+  Price ranges (S3.1).
+
 ## Open questions (owner to answer before the step named)
 
 1. Availability rule (before S2.1): which availability statuses block an enquiry? Proposal: block
@@ -193,5 +227,3 @@ with its date and who made it. Library choices go here too (CLAUDE.md, "Stack").
 3. Enquiry number format (before S2.2). Proposal: `ME-2026-00001`.
 4. New-enquiry alert channel (before S2.2): email (which provider or SMTP?) or something else.
 5. Mobile number format (before S2.2): Indian numbers only, or international too?
-6. Logo usage (before S1.5): horizontal `logo-new.png` in the header, transparent square
-   `logo-1024x1024-transparent.png` for the icon and social image?

@@ -35,5 +35,5 @@ export function localStorage(root: string): Storage {
 
 // shortcut: local disk only (MEDIA_DIR, default ./storage/media); add the S3-compatible adapter in S3.3 when hosting is chosen.
 export function getStorage(): Storage {
-  return localStorage(path.resolve(process.env.MEDIA_DIR ?? "storage/media"));
+  return localStorage(path.resolve(/*turbopackIgnore: true*/ process.env.MEDIA_DIR ?? "storage/media"));
 }

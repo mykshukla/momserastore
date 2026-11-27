@@ -1,6 +1,10 @@
 import { expect, test } from "@playwright/test";
 
-test("home page shows the supplied logo with alt text", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByRole("img", { name: "Mom's Era Store" })).toBeVisible();
+test("every public page has the supplied logo in the header, with alt text (D-009)", async ({ page }) => {
+  for (const path of ["/", "/products", "/shop-by-price"]) {
+    await page.goto(path);
+    const logo = page.getByRole("banner").getByRole("img", { name: "Mom's Era Store" });
+    await expect(logo, path).toBeVisible();
+    expect(await logo.getAttribute("src"), path).toContain("logo-new.png");
+  }
 });
