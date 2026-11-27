@@ -223,6 +223,25 @@ export const adminSession = pgTable(
   (t) => [index("admin_session_user_idx").on(t.adminUserId)],
 );
 
+// Every admin login attempt (D-003 Login history); also the source for login rate limiting.
+// Never holds a password.
+export const loginAttempt = pgTable(
+  "login_attempt",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    username: text("username").notNull(), // as typed, lower-cased, max 100 chars
+    adminUserId: integer("admin_user_id").references(() => adminUser.id, { onDelete: "set null" }),
+    success: boolean("success").notNull(),
+    ip: text("ip"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("login_attempt_username_idx").on(t.username, t.createdAt),
+    index("login_attempt_ip_idx").on(t.ip, t.createdAt),
+    index("login_attempt_created_idx").on(t.createdAt),
+  ],
+);
+
 // Append-only: a trigger in the migration blocks UPDATE and DELETE.
 export const auditLog = pgTable(
   "audit_log",

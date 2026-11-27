@@ -112,6 +112,36 @@ with its date and who made it. Library choices go here too (CLAUDE.md, "Stack").
 - Tests use a separate database (`<name>_test`), migrated before every run; each test runs in a
   transaction that is rolled back. `pnpm test` therefore needs `pnpm db:up` first.
 
+### D-006 Admin login, sessions, users and roles (S1.3)
+
+- Date: 27 Nov 2026. Decided by: Claude Code during S1.3; change on request.
+- Sessions live in the database (`admin_session`), 12 hours, cookie `me_admin_session`
+  (HTTP-only, `SameSite=Lax`, `Secure` in production). Permissions are read fresh on every request,
+  so a role change or deactivation applies on the user's next click. No `use cache: private` for
+  admin data: Next's guide suggests it, but it would keep a removed user's view for up to 5 minutes.
+- Login rate limit: 5 failed attempts in 15 minutes per username and per IP address, counted from
+  `login_attempt` (which is also the Login history screen). An unknown username gets the same
+  answer and takes about the same time as a wrong password.
+- Temporary passwords: 14 characters, shown once, must be changed at first login. Own passwords:
+  at least 10 characters. These and the limits above become Settings › Security values in S3.1.
+- Protections beyond the S1.3 prompt: only an Owner can give the Owner role or change an Owner user;
+  nobody can deactivate themselves; `roles.manage` lets a role change any role's rights, so it is
+  seeded for the Owner only.
+- Every module function checks its permission itself (`assertCan`), and every admin page, server
+  action and API route checks login on the server (`requireAdmin`, `adminRoute`). Admin API writes
+  also refuse cross-site requests (Origin check).
+- A user without a permission is sent to `/admin/no-access` (Next's `forbidden()` is still experimental).
+- Login, logout and password change end with a full page load instead of a client navigation: in
+  e2e the client router replayed a cached redirect from before the change.
+- Admin pages use `export const instant = false` (Cache Components): they read the session at
+  request time and do not need instant navigation.
+- The first Owner is created with `pnpm admin:create-owner` (asks in the terminal; refuses if an
+  active Owner exists). There is no default password anywhere.
+- E2E runs on its own database (`<name>_e2e`, rebuilt every run) and its own production server on
+  port 3100, so it never touches development data.
+- Known limit: per-IP limits trust `X-Forwarded-For`; the S3.3 deployment guide must make the
+  reverse proxy overwrite it.
+
 ## Open questions (owner to answer before the step named)
 
 1. Availability rule (before S2.1): which availability statuses block an enquiry? Proposal: block

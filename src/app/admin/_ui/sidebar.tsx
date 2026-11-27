@@ -1,0 +1,64 @@
+import Image from "next/image";
+import { logoutAction } from "../actions";
+import { can } from "@/modules/auth/access";
+import type { Permission } from "@/modules/auth/permissions";
+import type { AdminActor } from "@/modules/auth/session";
+import { ActionForm } from "./action-form";
+import { NavLink } from "./nav-link";
+import { ui } from "./styles";
+
+type Item = { href: string; label: string; permission: Permission };
+
+// D-003. Items appear here as their pages are built; a hidden item is still refused by the server.
+const ADMINISTRATOR: Item[] = [
+  { href: "/admin/administrator/users", label: "Users", permission: "users.manage" },
+  { href: "/admin/administrator/roles", label: "Roles", permission: "roles.manage" },
+  { href: "/admin/administrator/rights", label: "Rights", permission: "roles.manage" },
+  { href: "/admin/administrator/activity-log", label: "Activity log", permission: "audit.view" },
+  { href: "/admin/administrator/login-history", label: "Login history", permission: "audit.view" },
+];
+// Settings submenus arrive with their phases (Enquiry rules S2.1, Notifications S2.2, the rest S3.1).
+const SETTINGS: Item[] = [];
+
+function Group({ title, items, actor }: { title: string; items: Item[]; actor: AdminActor }) {
+  const visible = items.filter((i) => can(actor, i.permission));
+  if (visible.length === 0) return null;
+  return (
+    <details open className="mt-2">
+      <summary className={`cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium text-white ${ui.focus}`}>{title}</summary>
+      <ul className="mt-1 space-y-0.5">
+        {visible.map((i) => (
+          <li key={i.href}>
+            <NavLink href={i.href} sub>
+              {i.label}
+            </NavLink>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
+
+export function Sidebar({ actor }: { actor: AdminActor }) {
+  return (
+    <nav aria-label="Admin" className="flex flex-col bg-[#2a1840] p-3 md:min-h-screen md:w-60">
+      <div className="mb-3 rounded-md bg-white p-2">
+        <Image src="/brand/logo-new.png" alt="Mom's Era Store" width={640} height={80} className="h-auto w-full" />
+      </div>
+      <ul>
+        <li>
+          <NavLink href="/admin">Dashboard</NavLink>
+        </li>
+      </ul>
+      <Group title="Administrator" items={ADMINISTRATOR} actor={actor} />
+      <Group title="Settings" items={SETTINGS} actor={actor} />
+      <div className="mt-auto border-t border-white/15 pt-3 text-sm text-purple-100">
+        <p className="px-3">
+          {actor.displayName}
+          <span className="block text-xs text-purple-200">{actor.roleName}</span>
+        </p>
+        <ActionForm action={logoutAction} submitLabel="Log out" variant="plain" className="mt-2 px-3" />
+      </div>
+    </nav>
+  );
+}

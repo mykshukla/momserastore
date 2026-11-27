@@ -25,6 +25,48 @@ export type Permission = (typeof PERMISSIONS)[number];
 
 export const OWNER_ROLE_NAME = "Owner";
 
+/** How permissions are shown on the Roles and Rights screens. Every permission appears exactly once. */
+export const PERMISSION_GROUPS: { title: string; items: [Permission, string][] }[] = [
+  {
+    title: "Catalogue",
+    items: [
+      ["products.view", "View products and categories"],
+      ["products.edit", "Create and edit products"],
+      ["products.publish", "Publish or deactivate products"],
+      ["categories.manage", "Manage categories"],
+    ],
+  },
+  {
+    title: "Enquiries",
+    items: [
+      ["enquiries.view", "View enquiries"],
+      ["enquiries.view_contact", "See full mobile number and email"],
+      ["enquiries.update", "Change status and add remarks"],
+      ["enquiries.export", "Export enquiries to CSV"],
+    ],
+  },
+  { title: "Content", items: [["content.edit", "Edit home, About, Contact and policy pages"]] },
+  {
+    title: "Settings",
+    items: [
+      ["settings.business", "Business details"],
+      ["settings.enquiry_rules", "Enquiry rules (MOV and more)"],
+      ["settings.price_ranges", "Price ranges"],
+      ["settings.notifications", "Notifications"],
+      ["settings.seo", "SEO and social"],
+      ["settings.security", "Security"],
+    ],
+  },
+  {
+    title: "Administrator",
+    items: [
+      ["users.manage", "Manage users"],
+      ["roles.manage", "Manage roles and rights"],
+      ["audit.view", "View activity log and login history"],
+    ],
+  },
+];
+
 /** Starting permissions for the seeded roles. The owner can change them later in Administrator › Rights. */
 export const SEEDED_ROLE_PERMISSIONS: Record<string, readonly Permission[]> = {
   Manager: PERMISSIONS.filter((p) => !p.startsWith("users.") && !p.startsWith("roles.") && !p.startsWith("settings.")),

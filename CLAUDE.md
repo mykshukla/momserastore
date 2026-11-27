@@ -37,6 +37,7 @@ Zod, Vitest, Playwright. Package manager: pnpm. Local database: Docker Compose.
 - `pnpm db:up` / `pnpm db:down`: start or stop the local database (Docker); `pnpm test` needs it running
 - `pnpm db:generate` / `pnpm db:migrate`: every schema change goes through a migration
 - `pnpm db:seed`: load starting data (safe to run again)
+- `pnpm admin:create-owner`: create the first Owner from a terminal prompt (no default password exists)
 - `pnpm lint && pnpm typecheck`: must pass before a task is called done
 
 ## Layout
