@@ -33,7 +33,7 @@ export async function loginAction(_: ActionState, fd: FormData): Promise<ActionS
       error: result.reason === "rate_limited" ? "Too many failed attempts. Wait 15 minutes and try again." : "Wrong username or password.",
     };
   }
-  await setSessionCookie(result.token);
+  await setSessionCookie(result.token, result.sessionHours);
   return { redirectTo: result.mustChangePassword ? "/admin/change-password" : "/admin" };
 }
 

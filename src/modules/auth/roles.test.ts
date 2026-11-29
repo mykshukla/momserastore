@@ -66,7 +66,7 @@ describe("custom roles (D-001)", () => {
       const r = await createRole(tx, actor, { name: "Packer", permissions: ["enquiries.view"] });
       await updateRole(tx, actor, r.id, { name: "Packing", permissions: ["enquiries.view", "enquiries.update"] });
       await deleteRole(tx, actor, r.id);
-      const log = await tx.select().from(auditLog).where(eq(auditLog.entityId, String(r.id)));
+      const log = await tx.select().from(auditLog).where(eq(auditLog.entityId, String(r.id))).orderBy(auditLog.id);
       expect(log.map((l) => l.action)).toEqual(["role.create", "role.update", "role.delete"]);
       expect(log[1].before).toMatchObject({ name: "Packer", permissions: ["enquiries.view"] });
       expect(log[1].after).toMatchObject({ name: "Packing", permissions: ["enquiries.update", "enquiries.view"] });

@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { can } from "./access";
 import type { Permission } from "./permissions";
-import { getSessionUser, SESSION_COOKIE, SESSION_HOURS, type AdminActor } from "./session";
+import { getSessionUser, SESSION_COOKIE, type AdminActor } from "./session";
 
 export async function getCurrentAdmin(): Promise<AdminActor | null> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
@@ -20,13 +20,13 @@ export async function requireAdmin(permission?: Permission): Promise<AdminActor>
   return actor;
 }
 
-export async function setSessionCookie(token: string) {
+export async function setSessionCookie(token: string, hours: number) {
   (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    maxAge: SESSION_HOURS * 60 * 60,
+    maxAge: hours * 60 * 60,
   });
 }
 

@@ -315,6 +315,32 @@ with its date and who made it. Library choices go here too (CLAUDE.md, "Stack").
   people with the matching right.
 - Public endpoints were checked end to end for customer names, numbers and messages (none found).
 
+### D-016 Content and remaining settings (S3.1)
+
+- Date: 29 Nov 2026. Decided by: Claude Code during S3.1; change on request.
+- All visible business text is stored in `business_setting` (no new table): `content.home` and
+  one `content.page.*` row per page. The seed gives starting text; the four policy pages start as
+  clear placeholders, because legal text has to come from the owner.
+- Content › Home page edits the banner headline, text and image, the bulk / return-gift section
+  and the "Why Mom's Era" points. Categories, price ranges, featured products and new arrivals on
+  the home page come from the catalogue and settings. Category tiles are text only (no category
+  images yet; add them if the owner wants pictures).
+- Content › Pages edits About Us, Contact Us, Privacy Policy, Terms & Conditions, Shipping &
+  Delivery and Return & Cancellation, at `/about-us`, `/contact-us`, `/privacy-policy`, `/terms`,
+  `/shipping-delivery`, `/return-cancellation`. Page text is plain text with a tiny format (blank
+  line = paragraph, `## ` = heading, `- ` = bullet); no HTML is stored or rendered.
+- Settings › Business details now holds WhatsApp, phone, business email and address, shown in the
+  header ("WhatsApp us", "Call"), the footer and Contact Us. Settings › Price ranges adds, edits,
+  reorders, hides and deletes Shop by Price ranges (blank "To" = no upper limit).
+- Settings › Security replaces the fixed values of D-006 and D-014: session length (1–168 h),
+  failed logins before lockout (3–20), lockout length (5–1440 min), enquiries per connection per
+  10 minutes (1–1000). Read fresh on every login and enquiry.
+- `GET`/`PUT /api/v1/admin/settings` (SRS 7.2) return and save the business, enquiry rules,
+  notifications and security sections (and list price ranges); each section needs its own right,
+  and a PUT saves all sent sections or none.
+- Header contact and footer read settings at request time inside Suspense, so the page shell
+  stays static. SEO and social settings come with S3.2.
+
 ## Open questions (owner to answer before the step named)
 
 None at the moment.

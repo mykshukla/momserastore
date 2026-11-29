@@ -16,6 +16,11 @@ const CATALOGUE: Item[] = [
   { href: "/admin/catalogue/categories", label: "Categories", permission: "categories.manage" },
 ];
 
+const CONTENT: Item[] = [
+  { href: "/admin/content/home", label: "Home page", permission: "content.edit" },
+  { href: "/admin/content/pages", label: "Pages", permission: "content.edit" },
+];
+
 // D-003. Items appear here as their pages are built; a hidden item is still refused by the server.
 const ADMINISTRATOR: Item[] = [
   { href: "/admin/administrator/users", label: "Users", permission: "users.manage" },
@@ -24,11 +29,13 @@ const ADMINISTRATOR: Item[] = [
   { href: "/admin/administrator/activity-log", label: "Activity log", permission: "audit.view" },
   { href: "/admin/administrator/login-history", label: "Login history", permission: "audit.view" },
 ];
-// Settings submenus arrive with their phases (the rest in S3.1).
+// SEO and social arrives with S3.2.
 const SETTINGS: Item[] = [
   { href: "/admin/settings/business", label: "Business details", permission: "settings.business" },
   { href: "/admin/settings/enquiry-rules", label: "Enquiry rules", permission: "settings.enquiry_rules" },
   { href: "/admin/settings/notifications", label: "Notifications", permission: "settings.notifications" },
+  { href: "/admin/settings/price-ranges", label: "Price ranges", permission: "settings.price_ranges" },
+  { href: "/admin/settings/security", label: "Security", permission: "settings.security" },
 ];
 
 function Group({ title, items, actor }: { title: string; items: Item[]; actor: AdminActor }) {
@@ -63,6 +70,7 @@ export function Sidebar({ actor }: { actor: AdminActor }) {
       </ul>
       <Group title="Enquiries" items={ENQUIRIES} actor={actor} />
       <Group title="Catalogue" items={CATALOGUE} actor={actor} />
+      <Group title="Content" items={CONTENT} actor={actor} />
       <Group title="Administrator" items={ADMINISTRATOR} actor={actor} />
       <Group title="Settings" items={SETTINGS} actor={actor} />
       <div className="mt-auto border-t border-white/15 pt-3 text-sm text-purple-100">

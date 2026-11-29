@@ -115,7 +115,7 @@ describe("users", () => {
       await resetUserPassword(tx, actor, user.id);
       await signOutEverywhere(tx, actor, user.id);
       await setUserStatus(tx, actor, user.id, "inactive");
-      const log = await tx.select().from(auditLog).where(eq(auditLog.entityId, String(user.id)));
+      const log = await tx.select().from(auditLog).where(eq(auditLog.entityId, String(user.id))).orderBy(auditLog.id);
       expect(log.map((l) => l.action)).toEqual([
         "user.create",
         "user.change_role",

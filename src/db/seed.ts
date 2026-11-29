@@ -9,6 +9,27 @@ export const SETTINGS: Record<string, unknown> = {
   "mov.amount": "199.00", // the only place 199 appears in the code (CLAUDE.md rule 1)
   "mov.enabled": true,
   "enquiry.blocked_availability": ["out_of_stock"], // D-011
+  // Settings › Security (D-006, D-016)
+  "security.session_hours": 12,
+  "security.max_failed_attempts": 5,
+  "security.lockout_minutes": 15,
+  "security.enquiry_limit": 10,
+  // Starting text for the owner to replace in admin (Content). Policy pages are placeholders on purpose.
+  "content.home": {
+    heroHeadline: "Everyday finds for every family",
+    heroText: "Stationery, kids' products, kitchen and home essentials, gifts and more. Collect what you like and send us one enquiry.",
+    heroImage: null,
+    bulkTitle: "Buying for a party, school or office?",
+    bulkText: "Tell us what you need and how many. We will suggest options and share prices with you directly.",
+    whyTitle: "Why Mom's Era",
+    whyPoints: ["Many categories in one place", "Small minimum quantities on most products", "Personal help on WhatsApp and phone"],
+  },
+  "content.page.about": { title: "About Us", body: "Mom's Era Store is a value and variety store. The Era of Care.\n\nThe owner will add the store's story here." },
+  "content.page.contact": { title: "Contact Us", body: "We are happy to help with products, quantities and delivery." },
+  "content.page.privacy": { title: "Privacy Policy", body: "This page is being prepared. Please contact us if you have a question about your data." },
+  "content.page.terms": { title: "Terms & Conditions", body: "This page is being prepared. Please contact us if you have a question." },
+  "content.page.shipping": { title: "Shipping & Delivery", body: "This page is being prepared. Delivery is discussed with you when we confirm your enquiry." },
+  "content.page.returns": { title: "Return & Cancellation", body: "This page is being prepared. Please contact us about returns or cancellations." },
 };
 
 // SRS 3.2 example categories: a starting point, not a closed list.

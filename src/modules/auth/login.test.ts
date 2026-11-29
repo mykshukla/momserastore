@@ -2,7 +2,9 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { adminSession, adminUser, loginAttempt } from "@/db/schema";
 import { inRollback } from "@/db/test-utils";
-import { login, MAX_FAILED_ATTEMPTS } from "./login";
+import { login } from "./login";
+
+const MAX_FAILED_ATTEMPTS = 5; // the seeded Settings › Security value
 import { hashPassword, verifyPassword } from "./password";
 import { getSessionUser } from "./session";
 import { KNOWN_PASSWORD, makeUser } from "./test-fixtures";

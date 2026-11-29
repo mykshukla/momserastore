@@ -7,6 +7,8 @@ import type { Availability } from "@/modules/catalogue/products";
 import { retryAlert } from "@/modules/enquiries/notify";
 import { updateEnquiryRules } from "@/modules/settings/enquiry-rules";
 import { updateBusinessDetails, updateNotificationSettings } from "@/modules/settings/notifications";
+import { createPriceRange, deletePriceRange, movePriceRange, setPriceRangeStatus, updatePriceRange } from "@/modules/settings/price-ranges";
+import { updateSecuritySettings } from "@/modules/settings/security";
 import { run, text, type ActionState } from "./action-helpers";
 
 // Thin layer: login is checked here, the specific permission inside each module function.
@@ -30,7 +32,9 @@ export async function saveNotificationSettingsAction(_: ActionState, fd: FormDat
 
 export async function saveBusinessDetailsAction(_: ActionState, fd: FormData): Promise<ActionState> {
   const actor = await requireAdmin();
-  return run(() => updateBusinessDetails(db, actor, { whatsapp: text(fd, "whatsapp") }));
+  return run(() =>
+    updateBusinessDetails(db, actor, { whatsapp: text(fd, "whatsapp"), phone: text(fd, "phone"), email: text(fd, "email"), address: text(fd, "address") }),
+  );
 }
 
 export async function retryAlertAction(enquiryId: number): Promise<ActionState> {
@@ -38,5 +42,61 @@ export async function retryAlertAction(enquiryId: number): Promise<ActionState> 
   return run(async () => {
     const status = await retryAlert(db, actor, enquiryId);
     return status === "sent" ? { notice: "Alert sent." } : { error: "Still not sent. Check Settings › Notifications and the mail server." };
+  });
+}
+
+// ---------- Price ranges ----------
+
+const rangeInput = (fd: FormData) => ({ label: text(fd, "label"), minPrice: text(fd, "minPrice"), maxPrice: text(fd, "maxPrice") });
+
+export async function createPriceRangeAction(_: ActionState, fd: FormData): Promise<ActionState> {
+  const actor = await requireAdmin();
+  return run(async () => {
+    const r = await createPriceRange(db, actor, rangeInput(fd));
+    return { notice: `Range ${r.label} added.` };
+  });
+}
+
+export async function updatePriceRangeAction(id: number, _: ActionState, fd: FormData): Promise<ActionState> {
+  const actor = await requireAdmin();
+  return run(() => updatePriceRange(db, actor, id, rangeInput(fd)));
+}
+
+export async function setPriceRangeStatusAction(id: number, status: "active" | "inactive"): Promise<ActionState> {
+  const actor = await requireAdmin();
+  return run(async () => {
+    await setPriceRangeStatus(db, actor, id, status);
+    return {};
+  });
+}
+
+export async function movePriceRangeAction(id: number, direction: "up" | "down"): Promise<ActionState> {
+  const actor = await requireAdmin();
+  return run(async () => {
+    await movePriceRange(db, actor, id, direction);
+    return {};
+  });
+}
+
+export async function deletePriceRangeAction(id: number): Promise<ActionState> {
+  const actor = await requireAdmin();
+  return run(async () => {
+    await deletePriceRange(db, actor, id);
+    return { notice: "Range deleted." };
+  });
+}
+
+// ---------- Security ----------
+
+export async function saveSecuritySettingsAction(_: ActionState, fd: FormData): Promise<ActionState> {
+  const actor = await requireAdmin();
+  return run(async () => {
+    await updateSecuritySettings(db, actor, {
+      sessionHours: text(fd, "sessionHours"),
+      maxFailedAttempts: text(fd, "maxFailedAttempts"),
+      lockoutMinutes: text(fd, "lockoutMinutes"),
+      enquiryLimit: text(fd, "enquiryLimit"),
+    });
+    return { notice: "Saved. New limits apply from the next login or enquiry." };
   });
 }

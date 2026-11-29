@@ -87,7 +87,7 @@ describe("products (SRS 3.5, 6.2, 12)", () => {
       expect(saved.productStatus).toBe("published");
       expect(saved.sellingPrice).toBe("550.00");
       expect(saved.isFeatured).toBe(true);
-      const log = await tx.select().from(auditLog).where(eq(auditLog.entityId, String(p.id)));
+      const log = await tx.select().from(auditLog).where(eq(auditLog.entityId, String(p.id))).orderBy(auditLog.id);
       expect(log.map((l) => l.action)).toEqual(["product.create", "product.publish", "product.update"]);
     }));
 

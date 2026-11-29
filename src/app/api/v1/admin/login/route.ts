@@ -18,6 +18,6 @@ export async function POST(req: Request) {
       ? apiError(429, "rate_limited", "Too many failed attempts. Wait 15 minutes and try again.")
       : apiError(401, "invalid_credentials", "Wrong username or password.");
   }
-  await setSessionCookie(result.token);
+  await setSessionCookie(result.token, result.sessionHours);
   return apiOk({ mustChangePassword: result.mustChangePassword });
 }

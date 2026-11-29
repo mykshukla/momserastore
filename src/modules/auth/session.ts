@@ -5,8 +5,6 @@ import { adminSession, adminUser, role, rolePermission } from "@/db/schema";
 import { PERMISSIONS, type Permission } from "./permissions";
 
 export const SESSION_COOKIE = "me_admin_session";
-// shortcut: fixed length; becomes the Settings › Security value in S3.1.
-export const SESSION_HOURS = 12;
 
 const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
@@ -24,12 +22,13 @@ export type AdminActor = {
 };
 
 /** Creates a session and returns the token for the cookie. Only its SHA-256 is stored. */
-export async function createSession(db: DbOrTx, adminUserId: number) {
+/** `hours` comes from Settings › Security (login passes it); 12 is only the fallback for tests and scripts. */
+export async function createSession(db: DbOrTx, adminUserId: number, hours = 12) {
   const token = randomBytes(32).toString("base64url");
   await db.insert(adminSession).values({
     id: hashToken(token),
     adminUserId,
-    expiresAt: sql`now() + make_interval(hours => ${SESSION_HOURS})`,
+    expiresAt: sql`now() + make_interval(hours => ${hours})`,
   });
   return token;
 }
