@@ -293,6 +293,28 @@ with its date and who made it. Library choices go here too (CLAUDE.md, "Stack").
   are optional; no MOV check (SRS 4.5).
 - Prices now show paise when there are any (₹175.50), whole rupees otherwise (₹1,499).
 
+### D-015 Enquiry management in admin (S2.3)
+
+- Date: 29 Nov 2026. Decided by: Claude Code during S2.3; change on request.
+- Enquiries menu: list (search by enquiry number or any 4+ digits of the mobile number; filter by
+  status and by date, using India time; 25 per page) and detail (customer details, products with
+  the prices saved at the time, status, internal remarks with author and time).
+- Rights: `enquiries.view` to see, `enquiries.update` to change status and add remarks,
+  `enquiries.export` for CSV. Without `enquiries.view_contact` the mobile number and email are
+  masked (`+91 ••••••0011`, `a•••@example.com`) on screen, in the API and in the export.
+- Status changes and remarks are written to the activity log; remarks cannot be edited or deleted.
+- CSV export (`GET /api/v1/admin/enquiries/export`, an addition to SRS 7.2) takes the same filters
+  as the list and contains exactly those enquiries, all pages, one row each with its products in
+  one column. Cells a spreadsheet would treat as a formula get a leading apostrophe; the file
+  starts with a byte-order mark so Excel shows ₹ and Indian names correctly.
+- Admin API: `GET /api/v1/admin/enquiries`, `GET /api/v1/admin/enquiries/{id}` (addition) and
+  `PATCH /api/v1/admin/enquiries/{id}` with `status` and/or `remark`.
+- Dashboard (SRS 6.1): new and in-progress (Contacted, Discussion in progress) enquiries, product
+  counts (total, published, draft or inactive), category and subcategory counts, the five most
+  recent enquiries, quick links, and the unsent-alert list (D-014). Each block shows only for
+  people with the matching right.
+- Public endpoints were checked end to end for customer names, numbers and messages (none found).
+
 ## Open questions (owner to answer before the step named)
 
 None at the moment.

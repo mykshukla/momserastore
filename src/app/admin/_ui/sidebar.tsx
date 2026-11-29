@@ -9,6 +9,8 @@ import { ui } from "./styles";
 
 type Item = { href: string; label: string; permission: Permission };
 
+const ENQUIRIES: Item[] = [{ href: "/admin/enquiries", label: "All enquiries", permission: "enquiries.view" }];
+
 const CATALOGUE: Item[] = [
   { href: "/admin/catalogue/products", label: "Products", permission: "products.view" },
   { href: "/admin/catalogue/categories", label: "Categories", permission: "categories.manage" },
@@ -59,6 +61,7 @@ export function Sidebar({ actor }: { actor: AdminActor }) {
           <NavLink href="/admin">Dashboard</NavLink>
         </li>
       </ul>
+      <Group title="Enquiries" items={ENQUIRIES} actor={actor} />
       <Group title="Catalogue" items={CATALOGUE} actor={actor} />
       <Group title="Administrator" items={ADMINISTRATOR} actor={actor} />
       <Group title="Settings" items={SETTINGS} actor={actor} />

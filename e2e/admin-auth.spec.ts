@@ -17,6 +17,8 @@ const ADMIN_PAGES = [
   "/admin/settings/enquiry-rules",
   "/admin/settings/notifications",
   "/admin/settings/business",
+  "/admin/enquiries",
+  "/admin/enquiries/1",
   "/admin/change-password",
 ];
 
