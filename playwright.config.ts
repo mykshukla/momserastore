@@ -18,9 +18,12 @@ export default defineConfig({
   // Projects share one database, so run files one at a time.
   workers: 1,
   use: { baseURL: `http://localhost:${PORT}` },
-  // Phone and desktop from the start; tablet and full width checks come in S3.2.
+  // SRS 9.1: phone, tablet and desktop widths.
   projects: [
     { name: "phone", use: { ...devices["Pixel 7"] } },
+    // Tablet width in Chromium. (The iPad descriptor is a Safari device; run in Chromium its mobile
+    // emulation put clicks in the wrong place, which is a test-tool problem, not a page problem.)
+    { name: "tablet", use: { ...devices["Desktop Chrome"], viewport: { width: 768, height: 1024 } } },
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
   ],
   webServer: {

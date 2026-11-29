@@ -8,6 +8,7 @@ import { retryAlert } from "@/modules/enquiries/notify";
 import { updateEnquiryRules } from "@/modules/settings/enquiry-rules";
 import { updateBusinessDetails, updateNotificationSettings } from "@/modules/settings/notifications";
 import { createPriceRange, deletePriceRange, movePriceRange, setPriceRangeStatus, updatePriceRange } from "@/modules/settings/price-ranges";
+import { updateSeoSettings } from "@/modules/seo/seo";
 import { updateSecuritySettings } from "@/modules/settings/security";
 import { run, text, type ActionState } from "./action-helpers";
 
@@ -99,4 +100,9 @@ export async function saveSecuritySettingsAction(_: ActionState, fd: FormData): 
     });
     return { notice: "Saved. New limits apply from the next login or enquiry." };
   });
+}
+
+export async function saveSeoSettingsAction(_: ActionState, fd: FormData): Promise<ActionState> {
+  const actor = await requireAdmin();
+  return run(() => updateSeoSettings(db, actor, { siteDescription: text(fd, "siteDescription") }));
 }

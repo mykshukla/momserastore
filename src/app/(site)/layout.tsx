@@ -10,6 +10,9 @@ import { site } from "./_ui/styles";
 export default function SiteLayout({ children }: LayoutProps<"/">) {
   return (
     <>
+      <a href="#main" className={`${site.focus} sr-only bg-white px-3 py-2 focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50`}>
+        Skip to content
+      </a>
       <header className="border-b border-brand-blush bg-white">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-3 md:flex-row md:flex-wrap md:items-center md:justify-between">
           <Link href="/" className={`block w-48 sm:w-56 ${site.focus}`}>
@@ -33,7 +36,9 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
           </nav>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">{children}</main>
+      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 focus:outline-none">
+        {children}
+      </main>
       <footer className="mt-8 bg-brand-deep-purple text-sm text-purple-100">
         <Suspense fallback={<div className="mx-auto max-w-6xl px-4 py-8">Mom&apos;s Era Store</div>}>
           <FooterContent />

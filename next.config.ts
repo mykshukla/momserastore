@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   cacheComponents: true,
   images: {
+    formats: ["image/avif", "image/webp"], // SRS 9.2: modern formats where the browser supports them
     // Only our own files may be resized: product photos and the brand logos.
     localPatterns: [
       { pathname: "/media/**", search: "" },

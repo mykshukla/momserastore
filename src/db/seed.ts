@@ -14,6 +14,8 @@ export const SETTINGS: Record<string, unknown> = {
   "security.max_failed_attempts": 5,
   "security.lockout_minutes": 15,
   "security.enquiry_limit": 10,
+  // Settings › SEO and social: the default description for search results and shared links.
+  "seo.site_description": "Mom's Era Store: stationery, kids' products, kitchen and home essentials, gifts and return gifts. Send one enquiry for many products.",
   // Starting text for the owner to replace in admin (Content). Policy pages are placeholders on purpose.
   "content.home": {
     heroHeadline: "Everyday finds for every family",

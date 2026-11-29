@@ -4,7 +4,7 @@ import { loginAction } from "../actions";
 import { ActionForm } from "../_ui/action-form";
 import { ui } from "../_ui/styles";
 
-export const metadata: Metadata = { title: "Admin login · Mom's Era Store", robots: { index: false } };
+export const metadata: Metadata = { title: { absolute: "Admin login · Mom's Era Store" }, robots: { index: false } };
 
 export default function LoginPage() {
   return (

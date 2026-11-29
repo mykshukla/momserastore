@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
+import { pageMeta } from "../_ui/meta";
 import { site } from "../_ui/styles";
 import { BulkEnquiryForm } from "./bulk-form";
 
-export const metadata: Metadata = { title: "Bulk and return-gift enquiry | Mom's Era Store" };
+export const metadata: Metadata = pageMeta({
+  title: "Bulk and return-gift enquiry",
+  description: "Buying for a party, school or office? Tell Mom's Era Store what you need and how many.",
+  path: "/bulk-enquiry",
+});
 
 /** SRS 4.5: a separate form for bulk and return-gift needs. It creates an enquiry only. */
 export default function BulkEnquiryPage() {

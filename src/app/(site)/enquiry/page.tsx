@@ -2,15 +2,15 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { site } from "../_ui/styles";
 import { EnquiryForm } from "./enquiry-form";
-import { db } from "@/db";
-import { getBusinessDetails } from "@/modules/settings/notifications";
+import * as data from "../_data";
+import { pageMeta } from "../_ui/meta";
 
 export const instant = false;
-export const metadata: Metadata = { title: "Send enquiry | Mom's Era Store" };
+export const metadata: Metadata = pageMeta({ title: "Send enquiry", description: "Your list of products to ask Mom's Era Store about. Not a cart or an order.", path: "/enquiry", noindex: true });
 
 export default async function EnquiryPage() {
   await connection(); // settings are read on each request
-  const { whatsapp } = await getBusinessDetails(db);
+  const { whatsapp } = await data.business();
   return (
     <div className="space-y-5">
       <h1 className={site.h1}>Send your enquiry</h1>

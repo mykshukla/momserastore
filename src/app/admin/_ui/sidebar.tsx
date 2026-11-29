@@ -29,12 +29,12 @@ const ADMINISTRATOR: Item[] = [
   { href: "/admin/administrator/activity-log", label: "Activity log", permission: "audit.view" },
   { href: "/admin/administrator/login-history", label: "Login history", permission: "audit.view" },
 ];
-// SEO and social arrives with S3.2.
 const SETTINGS: Item[] = [
   { href: "/admin/settings/business", label: "Business details", permission: "settings.business" },
   { href: "/admin/settings/enquiry-rules", label: "Enquiry rules", permission: "settings.enquiry_rules" },
   { href: "/admin/settings/notifications", label: "Notifications", permission: "settings.notifications" },
   { href: "/admin/settings/price-ranges", label: "Price ranges", permission: "settings.price_ranges" },
+  { href: "/admin/settings/seo", label: "SEO and social", permission: "settings.seo" },
   { href: "/admin/settings/security", label: "Security", permission: "settings.security" },
 ];
 

@@ -42,9 +42,10 @@ test("the owner changes every piece of visible business text and setting without
 
   // Settings › Price ranges: an open-ended range.
   await page.goto("/admin/settings/price-ranges");
-  await visible(page, "From (₹)").last().fill(testInfo.project.name === "phone" ? "2001" : "3001");
+  const from = { phone: "2001", tablet: "4001", desktop: "3001" }[testInfo.project.name] ?? "5001";
+  await visible(page, "From (₹)").last().fill(from);
   await page.getByRole("button", { name: "Add range" }).click();
-  const rangeLabel = testInfo.project.name === "phone" ? "₹2,001+" : "₹3,001+";
+  const rangeLabel = `₹${Number(from).toLocaleString("en-IN")}+`;
   await expect(page.getByRole("heading", { name: rangeLabel })).toBeVisible();
 
   // Settings › Security: saved as they are (lowering them here would slow other tests).

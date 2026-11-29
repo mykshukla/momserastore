@@ -6,7 +6,7 @@ import { ui } from "../_ui/styles";
 import { getCurrentAdmin } from "@/modules/auth/next";
 import { PASSWORD_MIN_LENGTH } from "@/modules/auth/password";
 
-export const metadata: Metadata = { title: "Change password · Mom's Era admin", robots: { index: false } };
+export const metadata: Metadata = { title: { absolute: "Change password · Mom's Era admin" }, robots: { index: false } };
 // Reads the session cookie on every request; the admin panel does not need instant navigation.
 export const instant = false;
 

@@ -1,11 +1,10 @@
 import Link from "next/link";
 import { site } from "../_ui/styles";
-import { db } from "@/db";
-import { getBusinessDetails } from "@/modules/settings/notifications";
+import * as data from "../_data";
 
 /** Contact Us details (SRS 10): phone, WhatsApp and email from Settings › Business details. */
 export async function ContactDetails() {
-  const b = await getBusinessDetails(db);
+  const b = await data.business();
   return (
     <section aria-labelledby="reach-us" className={`${site.card} max-w-prose space-y-2 p-4`}>
       <h2 id="reach-us" className={site.h2}>

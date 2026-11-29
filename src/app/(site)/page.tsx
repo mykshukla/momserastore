@@ -1,25 +1,30 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { Metadata } from "next";
 import { connection } from "next/server";
+import * as data from "./_data";
+import { pageMeta } from "./_ui/meta";
 import { ProductGrid } from "./_ui/product-grid";
 import { site } from "./_ui/styles";
-import { db } from "@/db";
-import { listPublicCategories, listPublicPriceRanges, listPublicProducts } from "@/modules/catalogue/public";
-import { getHomeContent } from "@/modules/content/content";
-import { getEnquiryRules } from "@/modules/settings/enquiry-rules";
 
 export const instant = false;
+
+export async function generateMetadata(): Promise<Metadata> {
+  await connection();
+  const meta = pageMeta({ title: "Mom's Era Store", description: (await data.seo()).siteDescription, path: "/" });
+  return { ...meta, title: { absolute: "Mom's Era Store | The Era of Care." } };
+}
 
 /** SRS 3.1: the nine home sections (header and footer come from the layout). All text is from Content. */
 export default async function Home() {
   await connection(); // read the database on each request, never at build time
-  const [home, categories, ranges, featured, newArrivals, rules] = await Promise.all([
-    getHomeContent(db),
-    listPublicCategories(db),
-    listPublicPriceRanges(db),
-    listPublicProducts(db, { isFeatured: true, pageSize: 8 }),
-    listPublicProducts(db, { isNew: true, pageSize: 8 }),
-    getEnquiryRules(db),
+  const [home, categories, ranges, featured, newArrivals, blocked] = await Promise.all([
+    data.home(),
+    data.categories(),
+    data.priceRanges(),
+    data.products({ isFeatured: true, pageSize: 8 }),
+    data.products({ isNew: true, pageSize: 8 }),
+    data.blockedAvailability(),
   ]);
 
   return (
@@ -92,7 +97,7 @@ export default async function Home() {
               See all
             </Link>
           </div>
-          <ProductGrid result={{ ...featured, total: featured.rows.length }} query={{}} blocked={rules.blockedAvailability} />
+          <ProductGrid result={{ ...featured, total: featured.rows.length }} query={{}} blocked={blocked} />
         </section>
       )}
 
@@ -107,7 +112,7 @@ export default async function Home() {
               See all
             </Link>
           </div>
-          <ProductGrid result={{ ...newArrivals, total: newArrivals.rows.length }} query={{}} blocked={rules.blockedAvailability} />
+          <ProductGrid result={{ ...newArrivals, total: newArrivals.rows.length }} query={{}} blocked={blocked} />
         </section>
       )}
 
@@ -117,7 +122,7 @@ export default async function Home() {
           {home.bulkTitle}
         </h2>
         <p className="max-w-prose text-purple-100">{home.bulkText}</p>
-        <Link href="/bulk-enquiry" className={`${site.focus} inline-flex rounded-md bg-brand-orange px-4 py-2 text-sm font-medium text-white hover:bg-brand-peach`}>
+        <Link href="/bulk-enquiry" className={`${site.focus} inline-flex rounded-md bg-white px-4 py-2 text-sm font-medium text-brand-deep-purple hover:bg-brand-blush`}>
           Send a bulk enquiry
         </Link>
       </section>

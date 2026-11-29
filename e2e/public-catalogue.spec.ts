@@ -45,7 +45,7 @@ test("only published products in shown categories reach the public pages and API
   // Next streams pages, so a missing product is a "not found" page marked noindex (status 200; see D-010).
   await visitor.goto(`/products/${draft.slug}`);
   await expect(visitor.getByText("This page could not be found.")).toBeVisible();
-  await expect(visitor.locator('meta[name="robots"][content="noindex"]')).toHaveCount(1);
+  await expect(visitor.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
   await expect(visitor.getByRole("heading", { name: `Draft pencil ${tag}` })).toHaveCount(0);
 
   // Shop by price: the open-ended range includes ₹1,25,000 (no upper limit).

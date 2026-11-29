@@ -5,7 +5,7 @@ export const site = {
   focus,
   h1: "text-2xl font-semibold text-brand-deep-purple",
   h2: "text-lg font-semibold text-brand-deep-purple",
-  link: `text-brand-deep-purple underline-offset-2 hover:underline ${focus}`,
+  link: `text-brand-deep-purple underline underline-offset-2 hover:text-brand-purple ${focus}`, // underlined: links in text must not rely on colour alone
   navLink: `text-neutral-800 hover:text-brand-purple ${focus}`,
   label: "block text-sm font-medium text-neutral-800",
   input: `mt-1 block w-full rounded-md border border-neutral-300 bg-white px-3 py-2 text-sm ${focus}`,

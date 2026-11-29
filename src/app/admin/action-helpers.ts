@@ -1,4 +1,5 @@
 import { refresh } from "next/cache";
+import { publicDataChanged } from "@/modules/api/public-cache";
 import { AppError } from "@/modules/auth/errors";
 
 /**
@@ -12,6 +13,7 @@ export type ActionState = { error?: string; notice?: string; temporaryPassword?:
 export async function run(fn: () => Promise<ActionState | void>): Promise<ActionState> {
   try {
     const result = await fn();
+    publicDataChanged();
     refresh();
     return result ?? { notice: "Saved." };
   } catch (e) {

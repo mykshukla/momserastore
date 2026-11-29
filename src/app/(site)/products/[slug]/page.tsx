@@ -1,25 +1,39 @@
+import type { Metadata } from "next";
 import Image from "next/image";
+import * as data from "../../_data";
+import { pageMeta } from "../../_ui/meta";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToEnquiryList } from "../../_ui/enquiry-buttons";
 import { site } from "../../_ui/styles";
-import { db } from "@/db";
 import { AVAILABILITY_LABEL, rupees, showMrp } from "@/modules/catalogue/format";
-import { getPublicProduct } from "@/modules/catalogue/public";
-import { getEnquiryRules } from "@/modules/settings/enquiry-rules";
+import { excerpt, jsonLdScript, productJsonLd } from "@/modules/seo/seo";
 
 export const instant = false;
 
+export async function generateMetadata({ params }: PageProps<"/products/[slug]">): Promise<Metadata> {
+  const slug = (await params).slug;
+  const p = await data.productBySlug(slug);
+  if (!p) return { title: "Not found", robots: { index: false } };
+  return pageMeta({
+    title: p.name,
+    description: excerpt(p.description) ?? `${p.name}: ${rupees(p.sellingPrice)}, minimum quantity ${p.minimumQuantity}. Enquire at Mom's Era Store.`,
+    path: `/products/${slug}`,
+    image: p.images[0] && { url: `/media/${p.images[0].path}`, alt: p.images[0].alt },
+  });
+}
+
 /** SRS 3.5 product details, with "Add to Enquiry List" (SRS 4.1). */
 export default async function ProductPage({ params }: PageProps<"/products/[slug]">) {
-  const p = await getPublicProduct(db, { slug: (await params).slug });
+  const p = await data.productBySlug((await params).slug);
   if (!p) notFound();
-  const blocked = (await getEnquiryRules(db)).blockedAvailability.includes(p.availabilityStatus);
+  const blocked = (await data.blockedAvailability()).includes(p.availabilityStatus);
   const [main, ...more] = p.images;
   const crumbs = [...(p.category.parent ? [p.category.parent] : []), p.category];
 
   return (
     <article className="space-y-6">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdScript(productJsonLd(p)) }} />
       <nav aria-label="Breadcrumb" className="text-sm">
         <ol className="flex flex-wrap gap-1 text-neutral-700">
           <li>

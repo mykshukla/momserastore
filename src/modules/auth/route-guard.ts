@@ -1,5 +1,6 @@
 import { db, type DbOrTx } from "@/db";
 import { apiError } from "@/modules/api/envelope";
+import { publicDataChanged } from "@/modules/api/public-cache";
 import { can } from "./access";
 import { AppError, type AppErrorCode } from "./errors";
 import type { Permission } from "./permissions";
@@ -55,5 +56,9 @@ export function adminRoute<Ctx>(
   permission: Permission | null,
   handler: (req: Request, actor: AdminActor, ctx: Ctx) => Promise<Response>,
 ) {
-  return (req: Request, ctx: Ctx) => handleAdminRequest(db, req, permission, (actor) => handler(req, actor, ctx));
+  return async (req: Request, ctx: Ctx) => {
+    const res = await handleAdminRequest(db, req, permission, (actor) => handler(req, actor, ctx));
+    if (req.method !== "GET" && res.ok) publicDataChanged(); // a change through the API refreshes the public site too
+    return res;
+  };
 }

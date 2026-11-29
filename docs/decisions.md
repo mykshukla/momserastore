@@ -341,6 +341,34 @@ with its date and who made it. Library choices go here too (CLAUDE.md, "Stack").
 - Header contact and footer read settings at request time inside Suspense, so the page shell
   stays static. SEO and social settings come with S3.2.
 
+### D-017 SEO, performance and accessibility (S3.2)
+
+- Date: 29 Nov 2026. Decided by: Claude Code during S3.2; change on request.
+- Library added: `@axe-core/playwright` 4.14 (development only) for automated WCAG checks.
+- Every public page has its own title ("… | Mom's Era Store"), description, canonical link and
+  sharing tags (Open Graph, Twitter). Descriptions come from the product, category or page text,
+  or from Settings › SEO and social (one site description, `settings.seo`). Filtered and paged
+  lists point their canonical link at the plain list. Shared links use the product photo, or the
+  transparent square logo (D-009).
+- Product pages carry schema.org `Product` data with the indicative price in INR and availability.
+- `/sitemap.xml` lists only public pages (built per request); `/robots.txt` keeps search engines
+  out of `/admin`, `/api`, `/enquiry-list` and `/enquiry`, which are also marked noindex.
+- `SITE_URL` (environment) is the public address used for canonical links and the sitemap.
+- Missing or hidden pages: kept as D-010 (a "not found" page marked noindex, HTTP 200). A true
+  404 would need a database lookup in Proxy on every product request; not worth it for now.
+- Caching: public pages read through cached functions (`src/app/(site)/_data.ts`, one hour,
+  tag `public-site`). Every successful admin change (server action or admin API write) clears the
+  tag, so the next visit is fresh; the e2e tests for publish, deactivate, hidden categories and
+  MOV changes all still pass. Enquiry checks and submissions never use the cache.
+- Images: AVIF or WebP at the size each screen needs (`images.formats`); below-the-fold images
+  load lazily (Next's default); the banner and main product photo load first.
+- Accessibility fixes: orange is no longer used behind or as small text (contrast), public links
+  are underlined, and both public and admin pages start with a "Skip to content" link.
+- Playwright now runs every test at phone (Pixel 7), tablet (768 × 1024, Chromium) and desktop
+  widths. The e2e database raises the per-address enquiry and login limits, because every test
+  request comes from one address.
+- Measured results are in `docs/performance.md`.
+
 ## Open questions (owner to answer before the step named)
 
 None at the moment.

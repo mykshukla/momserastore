@@ -1,16 +1,15 @@
 import Link from "next/link";
 import { connection } from "next/server";
 import { site } from "./styles";
-import { db } from "@/db";
+import * as data from "../_data";
 import { PAGES } from "@/modules/content/content";
-import { getBusinessDetails } from "@/modules/settings/notifications";
 
 const waLink = (number: string) => `https://wa.me/${number.replace(/\D/g, "")}`;
 
 /** Header contact entry (SRS 3.1 item 1). From Settings › Business details; nothing hardcoded. */
 export async function HeaderContact() {
   await connection(); // settings are read on each request
-  const b = await getBusinessDetails(db);
+  const b = await data.business();
   if (!b.whatsapp && !b.phone) return null;
   return (
     <div className="flex flex-wrap gap-4 text-sm">
@@ -31,7 +30,7 @@ export async function HeaderContact() {
 /** Footer (SRS 3.1 item 9): contact details, quick links and policy pages. */
 export async function FooterContent() {
   await connection();
-  const b = await getBusinessDetails(db);
+  const b = await data.business();
   const link = `${site.focus} hover:text-white hover:underline`;
   return (
     <div className="mx-auto grid max-w-6xl gap-6 px-4 py-8 sm:grid-cols-3">

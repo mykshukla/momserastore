@@ -11,7 +11,7 @@ export function EnquiryListLink() {
   const n = items?.length ?? 0;
   return (
     <Link href="/enquiry-list" className={site.navLink}>
-      Enquiry List{n > 0 && <span className="ml-1 rounded-full bg-brand-orange px-2 py-0.5 text-xs text-white">{n}</span>}
+      Enquiry List{n > 0 && <span className="ml-1 rounded-full bg-brand-deep-purple px-2 py-0.5 text-xs text-white">{n}</span>}
       {n > 0 && <span className="sr-only"> ({n} products)</span>}
     </Link>
   );
@@ -31,7 +31,7 @@ export function CardEnquire({ productId, slug, name, minimumQuantity, hasVariant
     <button
       type="button"
       aria-label={`Enquire about ${name}`}
-      className={`${site.focus} text-left font-medium text-brand-orange hover:underline`}
+      className={`${site.focus} text-left font-medium text-brand-purple hover:underline`}
       onClick={() => {
         enquiryList.put({ productId, variantId: null, quantity: minimumQuantity });
         setAdded(true);

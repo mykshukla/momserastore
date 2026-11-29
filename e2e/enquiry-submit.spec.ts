@@ -57,8 +57,11 @@ test("a visitor sends an enquiry from the Enquiry List, gets a number, and can a
   await expect(visitor.getByRole("banner").getByRole("link", { name: "Enquiry List", exact: true })).toBeVisible(); // list emptied
 
   // No mail server in e2e: the enquiry is saved and the unsent alert shows on the dashboard.
-  await page.goto("/admin");
-  await expect(page.getByRole("row", { name: new RegExp(number) })).toContainText("mail server is not set up");
+  // the alert runs just after the response, so give it a moment
+  await expect(async () => {
+    await page.goto("/admin");
+    await expect(page.getByRole("row", { name: new RegExp(number) })).toContainText("mail server is not set up", { timeout: 1000 });
+  }).toPass({ timeout: 10_000 });
 
   // The API ignores a tampered price and returns every rule problem.
   const api = visitor.request;
