@@ -29,6 +29,13 @@
       "when": 1795787719736,
       "tag": "0003_product_price_rules",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795793842302,
+      "tag": "0004_enquiry_submission",
+      "breakpoints": true
     }
   ]
 }

@@ -253,8 +253,46 @@ with its date and who made it. Library choices go here too (CLAUDE.md, "Stack").
   `business_setting`, read fresh on every check, logged in the activity log.
 - Not in S2.1: the enquiry form, saving, the enquiry number and the WhatsApp link (S2.2).
 
+### D-013 Enquiry details answered by the owner (before S2.2)
+
+- Date: 27 Nov 2026. Decided by: owner (open questions 1, 2 and 3).
+- Enquiry number: `ME-2026-00001`: "ME", the year, and a number that starts again at 00001 each
+  year. It is shown to the customer and included in the WhatsApp message.
+- New-enquiry alert: email to the business email. The mail server (SMTP) details are entered in
+  Settings › Notifications. Until they are, and whenever sending fails, the enquiry stays saved
+  and the alert shows in the admin panel (CLAUDE.md rule 7).
+- Mobile numbers: Indian mobile numbers only: 10 digits starting with 6, 7, 8 or 9, with or
+  without +91 or a leading 0. Stored as `+91XXXXXXXXXX`.
+
+### D-014 Enquiry forms, saving, alerts and WhatsApp (S2.2)
+
+- Date: 29 Nov 2026. Decided by: Claude Code during S2.2; change on request.
+- Library added: `nodemailer` 10 (ships its own types; current docs checked) for the email alert.
+- `POST /api/v1/enquiries` and `POST /api/v1/bulk-enquiries` (SRS 7.2) use the JSON envelope:
+  201 with the enquiry number, 400 for a bad field, 422 with every rule problem in `errors`, 429
+  when rate limited, 403 for a cross-site request.
+- The enquiry list is validated again on submit (D-012) and the enquiry, its number and its items
+  (name, option, unit price and line value snapshots) are saved in one transaction. The number
+  counter is part of that transaction, so a failed save uses no number.
+- The email alert runs after the response (`after()`), so it never slows down or undoes a saved
+  enquiry. Its result is stored on the enquiry: sent, failed (with the technical reason) or
+  not_configured. Failed and not_configured alerts are listed on the admin dashboard with a
+  "Send again" button (`enquiries.update`). Logs name only the enquiry number.
+- Change from D-013: the mail server login is a secret, so it is in the environment
+  (`SMTP_URL`, `SMTP_FROM`), not in Settings (CLAUDE.md: secrets in environment variables only).
+  Settings › Notifications holds the email address that receives alerts.
+- Settings › Business details exists now with only the store WhatsApp number (needed for the
+  WhatsApp link); the other business details join it in S3.1.
+- WhatsApp: "Ask on WhatsApp instead" on a valid Enquiry List, and again after sending (with the
+  enquiry number). It opens wa.me with the list prefilled and saves nothing. Hidden when no
+  WhatsApp number is set.
+- Spam: a hidden honeypot field, and at most 10 submissions per 10 minutes per IP address for
+  each form (only a SHA-256 of the address is stored, for one day).
+- "Send me offers on WhatsApp" is never pre-ticked and is stored with the enquiry.
+- Bulk enquiries need name, mobile, what is needed and quantity; event date and budget per gift
+  are optional; no MOV check (SRS 4.5).
+- Prices now show paise when there are any (₹175.50), whole rupees otherwise (₹1,499).
+
 ## Open questions (owner to answer before the step named)
 
-1. Enquiry number format (before S2.2). Proposal: `ME-2026-00001`.
-2. New-enquiry alert channel (before S2.2): email (which provider or SMTP?) or something else.
-3. Mobile number format (before S2.2): Indian numbers only, or international too?
+None at the moment.

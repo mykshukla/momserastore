@@ -15,6 +15,8 @@ const ADMIN_PAGES = [
   "/admin/catalogue/categories",
   "/admin/catalogue/categories/1",
   "/admin/settings/enquiry-rules",
+  "/admin/settings/notifications",
+  "/admin/settings/business",
   "/admin/change-password",
 ];
 

@@ -2,40 +2,21 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { enquiryList, useEnquiryList, type ListItem } from "../_ui/enquiry-list-store";
 import { site } from "../_ui/styles";
-import type { EnquiryCheck } from "@/modules/enquiries/validate";
+import { whatsappLink } from "@/modules/enquiries/whatsapp";
+import { useEnquiryCheck } from "../_ui/use-enquiry-check";
 
-const inr = new Intl.NumberFormat("en-IN", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
-const rupees = (amount: string) => `₹${inr.format(Number(amount))}`; // display only
+const whole = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
+const paise = new Intl.NumberFormat("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/** Display only (the stored value stays an exact string): ₹1,499 or ₹175.50. */
+const rupees = (amount: string) => `₹${(/\.(?!0+$)\d+$/.test(amount) ? paise : whole).format(Number(amount))}`;
 
 const keyOf = (i: { productId: number; variantId: number | null | undefined }) => `${i.productId}:${i.variantId ?? ""}`;
 
-/** Asks the server to price and check the list. Prices shown are always the server's. */
-function useCheck(items: ListItem[] | null) {
-  const [check, setCheck] = useState<{ for: string; result: EnquiryCheck } | null>(null);
-  const key = JSON.stringify(items);
-  useEffect(() => {
-    if (!items || items.length === 0) return;
-    const ctrl = new AbortController();
-    fetch("/api/v1/enquiry-list/check", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ lines: items }),
-      signal: ctrl.signal,
-    })
-      .then((r) => r.json())
-      .then((body) => body.ok && setCheck({ for: key, result: body.data }))
-      .catch(() => {}); // aborted or offline: keep the last result
-    return () => ctrl.abort();
-  }, [key, items]);
-  return check?.for === key ? check.result : null;
-}
-
-export function EnquiryListView() {
+export function EnquiryListView({ storeWhatsapp }: { storeWhatsapp: string | null }) {
   const items = useEnquiryList();
-  const check = useCheck(items);
+  const check = useEnquiryCheck(items);
 
   if (items === null) return <p className="text-neutral-700">Loading your Enquiry List…</p>;
   if (items.length === 0) {
@@ -134,12 +115,32 @@ export function EnquiryListView() {
             {e.message}
           </p>
         ))}
-        {check.ok && <p className="text-sm font-medium text-green-800">Your Enquiry List meets the store&apos;s rules.</p>}
+        {check.ok && (
+          <>
+            <p className="text-sm font-medium text-green-800">Your Enquiry List meets the store&apos;s rules.</p>
+            <div className="flex flex-wrap gap-3 pt-1">
+              <Link href="/enquiry" className={site.button}>
+                Continue to send enquiry
+              </Link>
+              <WhatsAppButton href={whatsappLink(storeWhatsapp, check)} />
+            </div>
+          </>
+        )}
         <p className="text-xs text-neutral-600">
           This is an enquiry, not an order or payment. Values are indicative and exclude delivery. The store will confirm
           availability, final price and delivery with you.
         </p>
       </section>
     </div>
+  );
+}
+
+/** Opens WhatsApp with the list prefilled. It saves nothing and confirms nothing (CLAUDE.md rule 11). */
+export function WhatsAppButton({ href }: { href: string | null }) {
+  if (!href) return null;
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className={`${site.focus} inline-flex items-center rounded-md border border-green-700 px-4 py-2 text-sm font-medium text-green-800 hover:bg-green-50`}>
+      Ask on WhatsApp instead
+    </a>
   );
 }

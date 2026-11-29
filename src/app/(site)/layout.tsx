@@ -14,12 +14,15 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
             {/* D-009: the horizontal logo, exactly as supplied */}
             <Image src="/brand/logo-new.png" alt="Mom's Era Store" width={640} height={80} preload className="h-auto w-full" />
           </Link>
-          <nav aria-label="Main" className="flex gap-5 text-sm font-medium">
+          <nav aria-label="Main" className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
             <Link href="/products" className={site.navLink}>
               All products
             </Link>
             <Link href="/shop-by-price" className={site.navLink}>
               Shop by price
+            </Link>
+            <Link href="/bulk-enquiry" className={site.navLink}>
+              Bulk &amp; return gifts
             </Link>
             <EnquiryListLink />
           </nav>

@@ -42,6 +42,8 @@ export const activeStatus = pgEnum("active_status", ["active", "inactive"]);
 export const productStatus = pgEnum("product_status", ["draft", "published", "inactive"]);
 export const availabilityStatus = pgEnum("availability_status", ["available", "out_of_stock", "enquire"]);
 export const enquiryType = pgEnum("enquiry_type", ["list", "bulk"]);
+// New-enquiry alert (D-013): failed and not_configured are shown in the admin panel.
+export const notificationStatus = pgEnum("notification_status", ["pending", "sent", "failed", "not_configured"]);
 export const enquiryStatus = pgEnum("enquiry_status", [
   "new",
   "contacted",
@@ -284,6 +286,8 @@ export const enquiry = pgTable(
     bulkQuantity: integer("bulk_quantity"),
     eventDate: date("event_date"),
     budgetPerGift: money("budget_per_gift"),
+    notificationStatus: notificationStatus("notification_status").notNull().default("pending"),
+    notificationError: text("notification_error"), // technical reason only, never customer data
     ...timestamps,
   },
   (t) => [
@@ -292,6 +296,7 @@ export const enquiry = pgTable(
     index("enquiry_mobile_idx").on(t.mobileE164),
     index("enquiry_status_created_idx").on(t.status, t.createdAt),
     index("enquiry_created_idx").on(t.createdAt),
+    index("enquiry_notification_idx").on(t.notificationStatus),
   ],
 );
 
@@ -306,6 +311,9 @@ export const enquiryItem = pgTable(
       .notNull()
       .references(() => product.id, { onDelete: "restrict" }),
     productNameSnapshot: text("product_name_snapshot").notNull(),
+    // D-011: the chosen option; the label and price stay as they were even if the option changes.
+    variantId: integer("variant_id").references(() => productVariant.id, { onDelete: "set null" }),
+    variantLabelSnapshot: text("variant_label_snapshot"),
     unitPriceSnapshot: money("unit_price_snapshot").notNull(),
     quantity: integer("quantity").notNull(),
     lineTotal: money("line_total").notNull(),
@@ -314,6 +322,24 @@ export const enquiryItem = pgTable(
     check("enquiry_item_quantity_positive", sql`${t.quantity} >= 1`),
     index("enquiry_item_enquiry_idx").on(t.enquiryId),
   ],
+);
+
+// One row per year: the last enquiry number used (ME-2026-00001, D-013). Updated atomically.
+export const enquiryCounter = pgTable("enquiry_counter", {
+  year: integer("year").primaryKey(),
+  lastNumber: integer("last_number").notNull(),
+});
+
+// Public form submissions per hashed IP address, for rate limiting. No personal data.
+export const rateLimitEvent = pgTable(
+  "rate_limit_event",
+  {
+    id: bigint("id", { mode: "number" }).primaryKey().generatedAlwaysAsIdentity(),
+    bucket: text("bucket").notNull(),
+    keyHash: text("key_hash").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("rate_limit_event_lookup_idx").on(t.bucket, t.keyHash, t.createdAt)],
 );
 
 export const enquiryRemark = pgTable(

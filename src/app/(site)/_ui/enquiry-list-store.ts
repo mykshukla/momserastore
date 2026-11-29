@@ -67,6 +67,9 @@ export const enquiryList = {
   remove(productId: number, variantId: number | null) {
     write(read().filter((i) => !same(i, productId, variantId)));
   },
+  clear() {
+    write([]);
+  },
 };
 
 /** The list, or null before the browser's copy has been read (server render and first paint). */
