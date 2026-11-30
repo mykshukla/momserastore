@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Filters, queryOf } from "../_ui/filters";
 import { ProductGrid } from "../_ui/product-grid";
 import { site } from "../_ui/styles";
@@ -10,6 +11,7 @@ export const instant = false;
 
 // Filtered and paged views all point search engines at the plain list.
 export async function generateMetadata(): Promise<Metadata> {
+  await connection(); // read settings at request time, never at build time
   return pageMeta({ title: "All products", description: (await data.seo()).siteDescription, path: "/products" });
 }
 

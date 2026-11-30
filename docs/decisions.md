@@ -369,6 +369,36 @@ with its date and who made it. Library choices go here too (CLAUDE.md, "Stack").
   request comes from one address.
 - Measured results are in `docs/performance.md`.
 
+### D-018 Deployment and handover (S3.3)
+
+- Date: 30 Nov 2026. Decided by: owner (Railway for hosting, Hostinger for domain and email,
+  no budget for more for now; maybe AWS later) and Claude Code (the details).
+- Hosting: Railway runs the website (from the `Dockerfile`), PostgreSQL and a volume at `/data`
+  for photos. No code change is needed for photos: the local-disk storage adapter writes to the
+  volume. The same image can move to AWS or any container host later.
+- Railway's `railway.json` (config as code) is deprecated, so settings are made in the Railway
+  dashboard as `docs/deployment-railway.md` lists them.
+- Before each deploy Railway runs `pnpm db:deploy` (migrations with drizzle-orm's migrator, then the
+  seed); a failure keeps the old version live. `GET /api/v1/health` is the health check.
+- `next build` no longer needs a database (Docker builds have none); every database read happens at
+  request time.
+- Visitor IP: only the header the proxy sets is trusted (`X-Real-IP` on Railway;
+  `CLIENT_IP_HEADER` to change it). X-Forwarded-For is never read. This closes the limit noted in
+  D-006.
+- Domain: Hostinger cannot point the bare domain at Railway, so the site runs at `www` and the bare
+  domain redirects (or the DNS moves to Cloudflare).
+- Email alerts: Hostinger mailbox over SMTP (`SMTP_URL`), or any SMTP service.
+- Backups: Railway's scheduled volume backups plus `pnpm db:backup` to the owner's laptop;
+  `pnpm db:restore` restores in one transaction after typing the database name. A full backup and
+  restore of the e2e database was run and every table count matched.
+- Added beyond the S3.3 prompt: `pnpm admin:reset-password`, a last-resort reset run on the server,
+  so a locked-out sole Owner is not stuck.
+- Documents: `docs/deployment-railway.md`, `docs/environment.md`, `docs/backup-restore.md`,
+  `docs/api.md`, `docs/admin-guide.md`, `docs/runbook.md`, `docs/licences.md`,
+  `docs/performance.md`.
+- Not done: nothing was deployed (the prompt says to wait for the owner). The S3-compatible storage
+  adapter is not built; it is needed only for hosts without a persistent disk.
+
 ## Open questions (owner to answer before the step named)
 
 None at the moment.

@@ -5,6 +5,7 @@ import { seed } from "@/db/seed";
 import { writeAudit } from "@/modules/audit/audit";
 import { AppError } from "./errors";
 import { hashPassword, passwordProblem } from "./password";
+import { revokeAllSessions } from "./session";
 import { OWNER_ROLE_NAME } from "./permissions";
 
 /** Used once, from the command line, so the site never ships with a default password. */
@@ -40,5 +41,20 @@ export async function createFirstOwner(db: DbOrTx, input: { username: string; di
     entityId: user.id,
     after: { username, displayName, role: OWNER_ROLE_NAME },
   });
+  return user;
+}
+
+/**
+ * Last-resort password reset from the server terminal (`pnpm admin:reset-password`), for when the
+ * only Owner is locked out. Not reachable from the website: running it needs access to the server.
+ */
+export async function resetPasswordFromTerminal(db: DbOrTx, input: { username: string; password: string }) {
+  const problem = passwordProblem(input.password);
+  if (problem) throw new AppError("invalid", problem);
+  const [user] = await db.select().from(adminUser).where(eq(adminUser.username, input.username.trim().toLowerCase()));
+  if (!user) throw new AppError("not_found", "No user with that username.");
+  await db.update(adminUser).set({ passwordHash: await hashPassword(input.password), mustChangePassword: false }).where(eq(adminUser.id, user.id));
+  await revokeAllSessions(db, user.id);
+  await writeAudit(db, { actorAdminId: null, action: "user.reset_password_terminal", entityType: "user", entityId: user.id });
   return user;
 }

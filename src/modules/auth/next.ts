@@ -3,6 +3,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { can } from "./access";
+import { clientIpFrom } from "./client-ip";
 import type { Permission } from "./permissions";
 import { getSessionUser, SESSION_COOKIE, type AdminActor } from "./session";
 
@@ -40,7 +41,8 @@ export async function clearSessionCookie() {
 
 // shortcut: trusts X-Forwarded-For as set by our own reverse proxy; S3.3 deployment must make sure
 // the proxy overwrites it, otherwise per-IP login limits can be dodged (per-username limits still hold).
+/** See client-ip.ts: only the header the hosting proxy sets is trusted. */
 export async function clientIp() {
   const h = await headers();
-  return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || null;
+  return clientIpFrom((name) => h.get(name));
 }

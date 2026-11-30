@@ -49,3 +49,6 @@ next-env.d.ts
 
 # uploaded media (local storage adapter, MEDIA_DIR)
 /storage
+
+# database backups (contain customer data)
+/backups

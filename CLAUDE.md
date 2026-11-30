@@ -38,6 +38,9 @@ Zod, Vitest, Playwright. Package manager: pnpm. Local database: Docker Compose.
 - `pnpm db:generate` / `pnpm db:migrate`: every schema change goes through a migration
 - `pnpm db:seed`: load starting data (safe to run again)
 - `pnpm admin:create-owner`: create the first Owner from a terminal prompt (no default password exists)
+- `pnpm admin:reset-password`: last-resort password reset from a terminal on the server
+- `pnpm db:deploy`: migrations plus seed, run before every deploy (Railway pre-deploy command)
+- `pnpm db:backup` / `pnpm db:restore`: database backup and restore (see `docs/backup-restore.md`)
 - `pnpm lint && pnpm typecheck`: must pass before a task is called done
 
 ## Layout
