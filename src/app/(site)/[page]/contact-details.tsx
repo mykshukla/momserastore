@@ -6,14 +6,14 @@ import * as data from "../_data";
 export async function ContactDetails() {
   const b = await data.business();
   return (
-    <section aria-labelledby="reach-us" className={`${site.card} max-w-prose space-y-2 p-4`}>
+    <section aria-labelledby="reach-us" className={`${site.card} max-w-prose space-y-2 p-5`}>
       <h2 id="reach-us" className={site.h2}>
         Reach us
       </h2>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
         {b.phone && (
           <>
-            <dt className="text-neutral-600">Phone</dt>
+            <dt className="text-muted">Phone</dt>
             <dd>
               <a href={`tel:${b.phone.replace(/[^\d+]/g, "")}`} className={site.link}>
                 {b.phone}
@@ -23,7 +23,7 @@ export async function ContactDetails() {
         )}
         {b.whatsapp && (
           <>
-            <dt className="text-neutral-600">WhatsApp</dt>
+            <dt className="text-muted">WhatsApp</dt>
             <dd>
               <a href={`https://wa.me/${b.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className={site.link}>
                 {b.whatsapp}
@@ -33,7 +33,7 @@ export async function ContactDetails() {
         )}
         {b.email && (
           <>
-            <dt className="text-neutral-600">Email</dt>
+            <dt className="text-muted">Email</dt>
             <dd>
               <a href={`mailto:${b.email}`} className={site.link}>
                 {b.email}
@@ -43,7 +43,7 @@ export async function ContactDetails() {
         )}
         {b.address && (
           <>
-            <dt className="text-neutral-600">Address</dt>
+            <dt className="text-muted">Address</dt>
             <dd className="whitespace-pre-line">{b.address}</dd>
           </>
         )}

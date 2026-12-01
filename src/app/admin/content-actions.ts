@@ -12,6 +12,8 @@ export async function saveHomeContentAction(_: ActionState, fd: FormData): Promi
   const actor = await requireAdmin();
   return run(() =>
     updateHomeContent(db, actor, {
+      announcement: text(fd, "announcement"),
+      heroKicker: text(fd, "heroKicker"),
       heroHeadline: text(fd, "heroHeadline"),
       heroText: text(fd, "heroText"),
       bulkTitle: text(fd, "bulkTitle"),

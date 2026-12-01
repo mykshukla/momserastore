@@ -28,6 +28,22 @@ async function catalogue(tx: Tx) {
 const names = (r: { rows: { name: string }[] }) => r.rows.map((p) => p.name);
 
 describe("public catalogue shows published data only (SRS 7.2, 12)", () => {
+  it("counts only shown products per category and price range, and can hide unavailable items (D-020)", () =>
+    inRollback(async (tx) => {
+      const { top, sub, make } = await catalogue(tx);
+      await make("Count A", { sellingPrice: "40" });
+      await make("Count B", { categoryId: sub.id, sellingPrice: "45", availabilityStatus: "out_of_stock" });
+      await make("Count draft", { sellingPrice: "41" }, "draft");
+      const tree = (await listPublicCategories(tx)).find((c) => c.id === top.id)!;
+      expect(tree.productCount).toBe(2); // its own product and its subcategory's, never the draft
+      expect(tree.children[0].productCount).toBe(1);
+      expect(names(await listPublicProducts(tx, { categoryId: top.id, hideUnavailable: true }))).toEqual(["Count A"]);
+      const [range] = await tx.insert(priceRange).values({ label: "test", tagline: "Little treats", minPrice: "40.00", maxPrice: "45.00" }).returning();
+      const shown = (await listPublicPriceRanges(tx)).find((r) => r.id === range.id)!;
+      expect(shown.tagline).toBe("Little treats");
+      expect(shown.productCount).toBeGreaterThanOrEqual(2);
+    }));
+
   it("a published product appears; a draft or deactivated one does not, in lists or by id", () =>
     inRollback(async (tx) => {
       const { top, make } = await catalogue(tx);
@@ -114,6 +130,7 @@ describe("public catalogue shows published data only (SRS 7.2, 12)", () => {
           "sellingPrice",
           "sku",
           "slug",
+          "specifications",
           "variants",
         ].sort(),
       );

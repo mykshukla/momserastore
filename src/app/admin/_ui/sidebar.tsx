@@ -60,8 +60,8 @@ function Group({ title, items, actor }: { title: string; items: Item[]; actor: A
 export function Sidebar({ actor }: { actor: AdminActor }) {
   return (
     <nav aria-label="Admin" className="flex flex-col bg-[#2a1840] p-3 md:min-h-screen md:w-60">
-      <div className="mb-3 rounded-md bg-white p-2">
-        <Image src="/brand/logo-new.png" alt="Mom's Era Store" width={640} height={80} className="h-auto w-full" />
+      <div className="mx-auto mb-3 w-28 rounded-md bg-white p-1">
+        <Image src="/brand/momscare-logo.png" alt="Mom's Era Store" width={1254} height={1254} className="h-auto w-full" />
       </div>
       <ul>
         <li>

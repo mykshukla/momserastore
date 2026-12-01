@@ -13,6 +13,7 @@ import { money, moved, optionalMoney, optionalText, parse, toPaise } from "@/mod
 const rangeSchema = z
   .object({
     label: optionalText(40),
+    tagline: optionalText(40),
     minPrice: money("From"),
     maxPrice: optionalMoney("To"),
   })
@@ -38,7 +39,7 @@ export async function createPriceRange(db: DbOrTx, actor: AdminActor, input: z.i
   const [{ m }] = await db.select({ m: max(priceRange.displayOrder) }).from(priceRange);
   const [row] = await db
     .insert(priceRange)
-    .values({ label: labelFor(data), minPrice: data.minPrice, maxPrice: data.maxPrice, displayOrder: (m ?? 0) + 1 })
+    .values({ label: labelFor(data), tagline: data.tagline, minPrice: data.minPrice, maxPrice: data.maxPrice, displayOrder: (m ?? 0) + 1 })
     .returning();
   await writeAudit(db, { actorAdminId: actor.id, action: "price_range.create", entityType: "price_range", entityId: row.id, after: data });
   return row;
@@ -48,13 +49,13 @@ export async function updatePriceRange(db: DbOrTx, actor: AdminActor, id: number
   assertCan(actor, "settings.price_ranges");
   const data = parse(rangeSchema, input);
   const before = await load(db, id);
-  await db.update(priceRange).set({ label: labelFor(data), minPrice: data.minPrice, maxPrice: data.maxPrice }).where(eq(priceRange.id, id));
+  await db.update(priceRange).set({ label: labelFor(data), tagline: data.tagline, minPrice: data.minPrice, maxPrice: data.maxPrice }).where(eq(priceRange.id, id));
   await writeAudit(db, {
     actorAdminId: actor.id,
     action: "price_range.update",
     entityType: "price_range",
     entityId: id,
-    before: { label: before.label, minPrice: before.minPrice, maxPrice: before.maxPrice },
+    before: { label: before.label, tagline: before.tagline, minPrice: before.minPrice, maxPrice: before.maxPrice },
     after: data,
   });
 }

@@ -80,6 +80,7 @@ export const product = pgTable(
     name: text("name").notNull(),
     slug: text("slug").notNull().unique(),
     description: text("description"),
+    specifications: text("specifications"), // one "Label: value" per line, shown as a table
     sellingPrice: money("selling_price").notNull(),
     mrp: money("mrp"),
     minimumQuantity: integer("minimum_quantity").notNull().default(1),
@@ -148,6 +149,7 @@ export const priceRange = pgTable(
   {
     id: id(),
     label: text("label").notNull(),
+    tagline: text("tagline"), // short line above the range on the home page, e.g. "Little treats"
     minPrice: money("min_price").notNull(),
     maxPrice: money("max_price"), // null = no upper limit
     displayOrder: integer("display_order").notNull().default(0),
@@ -278,6 +280,8 @@ export const enquiry = pgTable(
     mobileE164: text("mobile_e164").notNull(),
     email: text("email"),
     message: text("message"),
+    city: text("city"), // addition (D-020): helps the store quote delivery
+    occasion: text("occasion"), // addition (D-020): bulk enquiries only
     indicativeTotal: money("indicative_total"), // null for bulk enquiries (no list)
     status: enquiryStatus("status").notNull().default("new"),
     marketingConsent: boolean("marketing_consent").notNull().default(false), // addition: WhatsApp offers tick

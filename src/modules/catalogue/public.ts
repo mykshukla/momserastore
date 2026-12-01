@@ -16,16 +16,34 @@ const productShown = and(eq(product.productStatus, "published"), categoryShown);
 const firstImage = sql<{ path: string; alt: string } | null>`(select json_build_object('path', ${productImage.imagePath}, 'alt', ${productImage.altText})
   from ${productImage} where ${productImage.productId} = ${product.id} order by ${productImage.displayOrder}, ${productImage.id} limit 1)`;
 
+/** Shown products as a plain subquery, for counts. Same rule as productShown (D-007). */
+const shownProducts = sql`(select p.id, p.category_id, c.parent_id, p.selling_price, p.display_order, p.created_at
+  from ${product} p join ${category} c on c.id = p.category_id left join ${category} pc on pc.id = c.parent_id
+  where p.product_status = 'published' and c.status = 'active' and (c.parent_id is null or pc.status = 'active'))`;
+
 // ---------- Categories ----------
 
 export async function listPublicCategories(db: DbOrTx) {
   const rows = await db
-    .select({ id: category.id, name: category.name, slug: category.slug, description: category.description, parentId: category.parentId })
+    .select({
+      id: category.id,
+      name: category.name,
+      slug: category.slug,
+      description: category.description,
+      parentId: category.parentId,
+      // Products shown in it, its subcategories included.
+      productCount: sql<number>`(select count(*)::int from ${shownProducts} s where s.category_id = ${category.id} or s.parent_id = ${category.id})`,
+      // The category's own picture, else the first picture of its first product.
+      image: sql<{ path: string; alt: string } | null>`coalesce(
+        case when ${category.imagePath} is not null then json_build_object('path', ${category.imagePath}, 'alt', coalesce(${category.imageAlt}, ${category.name})) end,
+        (select json_build_object('path', i.image_path, 'alt', i.alt_text) from ${shownProducts} s join ${productImage} i on i.product_id = s.id
+          where s.category_id = ${category.id} or s.parent_id = ${category.id} order by s.display_order, s.id, i.display_order, i.id limit 1))`,
+    })
     .from(category)
     .leftJoin(parent, eq(parent.id, category.parentId))
     .where(categoryShown)
     .orderBy(asc(category.displayOrder), asc(category.name), asc(category.id));
-  const strip = (c: (typeof rows)[number]) => ({ id: c.id, name: c.name, slug: c.slug, description: c.description });
+  const strip = (c: (typeof rows)[number]) => ({ id: c.id, name: c.name, slug: c.slug, description: c.description, productCount: c.productCount, image: c.image });
   return rows
     .filter((r) => r.parentId === null)
     .map((top) => ({ ...strip(top), children: rows.filter((r) => r.parentId === top.id).map(strip) }));
@@ -58,6 +76,8 @@ export type PublicProductFilters = {
   availability?: Availability;
   isFeatured?: boolean;
   isNew?: boolean;
+  /** "Hide unavailable items": leaves out what can't be enquired about (D-011). */
+  hideUnavailable?: boolean;
   sort?: ProductSort;
   page?: number;
   pageSize?: number;
@@ -81,6 +101,7 @@ export function publicFiltersFrom(get: (key: string) => string | null | undefine
     availability: ["available", "out_of_stock", "enquire"].includes(availability ?? "") ? (availability as Availability) : undefined,
     isFeatured: get("featured") === "1" || undefined,
     isNew: get("new") === "1" || undefined,
+    hideUnavailable: get("hide") === "1" || undefined,
     sort: sort && sort in PRODUCT_SORTS ? (sort as ProductSort) : undefined,
     page: Math.max(1, Math.floor(Number(get("page")) || 1)),
   };
@@ -106,6 +127,7 @@ export async function listPublicProducts(db: DbOrTx, f: PublicProductFilters = {
   if (f.availability) where.push(eq(product.availabilityStatus, f.availability));
   if (f.isFeatured) where.push(eq(product.isFeatured, true));
   if (f.isNew) where.push(eq(product.isNew, true));
+  if (f.hideUnavailable) where.push(sql`${product.availabilityStatus} <> 'out_of_stock'`);
   const filter = and(...where);
 
   const pageSize = f.pageSize ?? 24;
@@ -123,6 +145,7 @@ export async function listPublicProducts(db: DbOrTx, f: PublicProductFilters = {
       availabilityStatus: product.availabilityStatus,
       isFeatured: product.isFeatured,
       isNew: product.isNew,
+      categoryName: category.name,
       image: firstImage,
       hasVariants: sql<boolean>`exists(select 1 from ${productVariant}
         where ${productVariant.productId} = ${product.id} and ${productVariant.status} = 'active')`,
@@ -146,6 +169,7 @@ export async function getPublicProduct(db: DbOrTx, by: { id: number } | { slug: 
       sku: product.sku,
       name: product.name,
       description: product.description,
+      specifications: product.specifications,
       sellingPrice: product.sellingPrice,
       mrp: product.mrp,
       minimumQuantity: product.minimumQuantity,
@@ -230,7 +254,15 @@ export async function loadEnquirableProducts(db: DbOrTx, ids: number[]) {
 /** Active ranges in display order. A null maxPrice means "and above": no upper limit. */
 export async function listPublicPriceRanges(db: DbOrTx) {
   return db
-    .select({ id: priceRange.id, label: priceRange.label, minPrice: priceRange.minPrice, maxPrice: priceRange.maxPrice })
+    .select({
+      id: priceRange.id,
+      label: priceRange.label,
+      tagline: priceRange.tagline,
+      minPrice: priceRange.minPrice,
+      maxPrice: priceRange.maxPrice,
+      productCount: sql<number>`(select count(*)::int from ${shownProducts} s
+        where s.selling_price >= ${priceRange.minPrice} and (${priceRange.maxPrice} is null or s.selling_price <= ${priceRange.maxPrice}))`,
+    })
     .from(priceRange)
     .where(eq(priceRange.status, "active"))
     .orderBy(asc(priceRange.displayOrder), asc(priceRange.minPrice));

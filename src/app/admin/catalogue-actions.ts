@@ -27,6 +27,7 @@ const categoryInput = (fd: FormData) => ({
   slug: text(fd, "slug"),
   parentId: text(fd, "parentId"),
   description: text(fd, "description"),
+  specifications: text(fd, "specifications"),
 });
 
 export async function createCategoryAction(_: ActionState, fd: FormData): Promise<ActionState> {
@@ -65,6 +66,7 @@ const productInput = (fd: FormData) => ({
   sku: text(fd, "sku"),
   slug: text(fd, "slug"),
   description: text(fd, "description"),
+  specifications: text(fd, "specifications"),
   sellingPrice: text(fd, "sellingPrice"),
   mrp: text(fd, "mrp"),
   minimumQuantity: text(fd, "minimumQuantity"),

@@ -3,10 +3,10 @@ import { parseBody } from "@/modules/content/content";
 /** Renders owner-written page text. Everything is text: React escapes it, no HTML is ever injected. */
 export function RichText({ body }: { body: string }) {
   return (
-    <div className="max-w-prose space-y-4 text-neutral-800">
+    <div className="max-w-prose space-y-4 text-ink">
       {parseBody(body).map((b, i) =>
         b.type === "heading" ? (
-          <h2 key={i} className="pt-2 text-lg font-semibold text-brand-deep-purple">
+          <h2 key={i} className="pt-2 font-serif text-2xl text-plum">
             {b.text}
           </h2>
         ) : b.type === "list" ? (

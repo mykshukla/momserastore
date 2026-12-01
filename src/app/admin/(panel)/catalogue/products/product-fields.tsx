@@ -8,6 +8,7 @@ type Values = {
   sku: string | null;
   slug: string;
   description: string | null;
+  specifications: string | null;
   sellingPrice: string;
   mrp: string | null;
   minimumQuantity: number;
@@ -102,6 +103,24 @@ export function ProductFields({ categories, p }: { categories: Awaited<ReturnTyp
           Description (optional)
         </label>
         <textarea id="description" name="description" rows={4} maxLength={5000} defaultValue={p?.description ?? ""} className={ui.input} />
+      </div>
+      <div className="sm:col-span-2">
+        <label htmlFor="specifications" className={ui.label}>
+          Details table (optional)
+        </label>
+        <textarea
+          id="specifications"
+          name="specifications"
+          rows={4}
+          maxLength={3000}
+          defaultValue={p?.specifications ?? ""}
+          placeholder={"Material: 100% organic cotton muslin\nSize: 120 × 120 cm each\nDelivery: 2–5 days after confirmation"}
+          aria-describedby="specifications-hint"
+          className={ui.input}
+        />
+        <p id="specifications-hint" className="mt-1 text-xs text-neutral-600">
+          One line per row, written as Label: value. Shown as a table on the product page.
+        </p>
       </div>
       {p && (
         <div className="sm:col-span-2">

@@ -26,12 +26,14 @@ export default async function EnquiryPage({ params }: PageProps<"/admin/enquirie
     ["Name", e.customerName],
     ["Mobile", e.mobile],
     ["Email", e.email],
+    ["City", e.city],
     ["Wants offers on WhatsApp", e.marketingConsent ? "Yes" : "No"],
     ["Received", dateTime.format(e.createdAt)],
     ["Email alert", { pending: "Sending…", sent: "Sent", failed: `Not sent: ${e.notificationError}`, not_configured: "Not sent: no alert email set" }[e.notificationStatus]],
   ];
   if (e.type === "bulk") {
     details.push(
+      ["Occasion", e.occasion],
       ["Products / category", e.bulkProductOrCategory],
       ["Quantity", e.bulkQuantity === null ? null : String(e.bulkQuantity)],
       ["Event date", e.eventDate],

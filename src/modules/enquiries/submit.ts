@@ -4,6 +4,7 @@ import type { DbOrTx } from "@/db";
 import { enquiry, enquiryCounter, enquiryItem } from "@/db/schema";
 import { flag, optionalMoney } from "@/modules/catalogue/input";
 import { parseIndianMobile } from "./mobile";
+import { OCCASIONS } from "./occasions";
 import { allowAttempt } from "./rate-limit";
 import { validateEnquiryList, type EnquiryError } from "./validate";
 
@@ -34,6 +35,10 @@ const contact = {
 
 const enquirySchema = z.object({
   ...contact,
+  // Asked on the website form; optional here so older API clients keep working (D-020).
+  city: plain(80, "City")
+    .nullish()
+    .transform((s) => s || null),
   email: z
     .string()
     .trim()
@@ -46,6 +51,10 @@ const enquirySchema = z.object({
 
 const bulkSchema = z.object({
   ...contact,
+  occasion: z
+    .enum(OCCASIONS, { error: "Choose an occasion from the list." })
+    .nullish()
+    .transform((s) => s ?? null),
   productOrCategory: plain(200, "Products or category").refine((s) => s.length >= 1, "Tell us which products or category you need."),
   quantity: z.coerce.number({ error: "Enter the quantity you need." }).int("Enter a whole number.").min(1, "Enter the quantity you need.").max(2_147_483_647),
   eventDate: z
@@ -82,12 +91,12 @@ export async function submitEnquiry(db: DbOrTx, input: unknown, ctx: { ip: strin
   const check = await validateEnquiryList(db, form.data.lines);
   if (!check.ok) return { ok: false, code: "rules", message: check.errors[0].message, errors: check.errors };
 
-  const { name, mobile, email, message, marketingConsent } = form.data;
+  const { name, mobile, email, city, message, marketingConsent } = form.data;
   return db.transaction(async (tx) => {
     const enquiryNumber = await nextEnquiryNumber(tx);
     const [row] = await tx
       .insert(enquiry)
-      .values({ enquiryNumber, type: "list", customerName: name, mobileE164: mobile, email, message, marketingConsent, indicativeTotal: check.total })
+      .values({ enquiryNumber, type: "list", customerName: name, mobileE164: mobile, email, city, message, marketingConsent, indicativeTotal: check.total })
       .returning({ id: enquiry.id });
     await tx.insert(enquiryItem).values(
       check.lines.map((l) => ({
@@ -112,7 +121,7 @@ export async function submitBulkEnquiry(db: DbOrTx, input: unknown, ctx: { ip: s
   }
   const form = parse(bulkSchema, input);
   if (!form.ok) return form;
-  const { name, mobile, message, marketingConsent, productOrCategory, quantity, eventDate, budgetPerGift } = form.data;
+  const { name, mobile, message, marketingConsent, occasion, productOrCategory, quantity, eventDate, budgetPerGift } = form.data;
   return db.transaction(async (tx) => {
     const enquiryNumber = await nextEnquiryNumber(tx);
     const [row] = await tx
@@ -124,6 +133,7 @@ export async function submitBulkEnquiry(db: DbOrTx, input: unknown, ctx: { ip: s
         mobileE164: mobile,
         message,
         marketingConsent,
+        occasion,
         bulkProductOrCategory: productOrCategory,
         bulkQuantity: quantity,
         eventDate,

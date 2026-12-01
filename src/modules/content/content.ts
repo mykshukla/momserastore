@@ -24,6 +24,11 @@ export type PageSlug = keyof typeof PAGES;
 export const pageForPath = (path: string) => (Object.entries(PAGES).find(([, p]) => p.path === path)?.[0] as PageSlug | undefined) ?? null;
 
 export type HomeContent = {
+  /** Thin bar above the header. The minimum enquiry value is added from Settings, never typed here. */
+  announcement?: string;
+  /** Small label above the headline. */
+  heroKicker?: string;
+  /** Words between *stars* are shown in italic purple. */
   heroHeadline: string;
   heroText: string;
   heroImage: { path: string; alt: string } | null;
@@ -37,7 +42,8 @@ const HOME = "content.home";
 const pageKey = (slug: PageSlug) => `content.page.${slug}`;
 
 export async function getHomeContent(db: DbOrTx) {
-  return (await readKeys(db, [HOME]))(HOME) as HomeContent;
+  const home = (await readKeys(db, [HOME]))(HOME) as HomeContent;
+  return { ...home, announcement: home.announcement ?? "", heroKicker: home.heroKicker ?? "" };
 }
 
 export async function getPage(db: DbOrTx, slug: PageSlug) {
@@ -46,7 +52,11 @@ export async function getPage(db: DbOrTx, slug: PageSlug) {
 
 const text = (label: string, max: number) => z.string().trim().min(1, `${label}: please write something.`).max(max, `${label}: up to ${max} characters.`);
 
+const optional = (label: string, max: number) => z.string().trim().max(max, `${label}: up to ${max} characters.`).default("");
+
 const homeSchema = z.object({
+  announcement: optional("Top bar", 160),
+  heroKicker: optional("Label above the headline", 60),
   heroHeadline: text("Banner headline", 120),
   heroText: text("Banner text", 400),
   bulkTitle: text("Bulk section title", 120),

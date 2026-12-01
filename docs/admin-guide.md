@@ -59,6 +59,8 @@ Staff without the "See full mobile number and email" right see numbers partly hi
 - Use the search box (name or SKU), the filters and **Sort**, then press **Apply**.
 - **Add product**: fill in the name, **selling price**, optional **MRP**, **minimum quantity**,
   category, availability and optional SKU and description. Press **Save as draft**.
+  - **Details table** (optional): one row per line, written as `Label: value`, for example
+    `Material: 100% cotton`. It is shown as a table under the product, with the minimum quantity.
   - The selling price must be at least ₹1. There is no maximum.
   - MRP, if you enter it, cannot be lower than the selling price.
   - The minimum quantity is the smallest number a customer can ask for, for this product only.
@@ -85,9 +87,17 @@ Staff without the "See full mobile number and email" right see numbers partly hi
 
 ## 6. Home page and pages
 
-**Content → Home page**: the banner headline, text and picture, the "bulk and return gifts"
-section, and the "Why Mom's Era" points (one per line). Categories, price ranges, featured
-products and new arrivals appear on the home page by themselves.
+**Content → Home page**: the top bar text, the small label above the headline, the banner headline,
+text and picture, the "bulk and return gifts" section, and the "Why Mom's Era" points.
+
+- Put `*stars*` around words in the headline to show them in purple italic, for example
+  `Everyday finds for *every family*`.
+- Write each "Why" point on its own line as `Title: description`, for example
+  `Small minimum quantities: most products start from one piece.`
+- The top bar adds "Minimum enquiry ₹…" by itself when the minimum value is switched on.
+
+Categories (with their product counts), price ranges, featured products and new arrivals appear on
+the home page by themselves. The menu shows the first two categories in display order.
 
 **Content → Pages**: About Us, Contact Us, Privacy Policy, Terms & Conditions, Shipping &
 Delivery, and Return & Cancellation. Write the text in the box:
@@ -110,7 +120,8 @@ before you share the website.
   - **Products that can't be enquired about**: ticked availability statuses (Out of stock, to
     start with) can't be added to an Enquiry List.
 - **Notifications**: the email address that receives new-enquiry alerts.
-- **Price ranges**: the "Shop by price" buttons. Leave **To** empty for "and above".
+- **Price ranges**: the "Shop by price" buttons. Leave **To** empty for "and above". **Line above
+  it** is the small text over the range, such as "Little treats" (optional).
 - **SEO and social**: the short description search engines and shared links show.
 - **Security**: how long people stay logged in, how many wrong passwords before a lockout, the
   lockout length, and how many enquiries one connection can send in 10 minutes.

@@ -86,8 +86,8 @@ with its date and who made it. Library choices go here too (CLAUDE.md, "Stack").
 - Vitest runs in the Node environment only (business rules in `src/modules`); no jsdom or Testing
   Library until a component test needs them. `@types/node` raised to v22 to match Node 22 and Vitest.
 - Playwright starts with two projects, phone (Pixel 7) and desktop Chrome; tablet comes in S3.2.
-- Fonts: the scaffold's Geist stays for now. Heading font is still to be chosen with the owner.
-- Favicon: `src/app/icon.png` is an unchanged copy of `public/brand/logo-1024x1024-transparent.png`.
+- Fonts: the scaffold's Geist at first; replaced by the design's Figtree and DM Serif Display (D-020).
+- Favicon: `src/app/icon.png` is an unchanged copy of the brand logo (see D-019).
 
 ### D-005 Database schema choices (S1.2)
 
@@ -191,6 +191,7 @@ with its date and who made it. Library choices go here too (CLAUDE.md, "Stack").
 - Browser icon and social sharing image: the transparent square logo
   `public/brand/logo-1024x1024-transparent.png`.
 - Both are used exactly as supplied: no redrawing, recolouring, cropping or stretching.
+- Replaced by D-019: four of the supplied files turned out to be another company's logo.
 
 ### D-010 Public catalogue (S1.5)
 
@@ -398,6 +399,51 @@ with its date and who made it. Library choices go here too (CLAUDE.md, "Stack").
   `docs/performance.md`.
 - Not done: nothing was deployed (the prompt says to wait for the owner). The S3-compatible storage
   adapter is not built; it is needed only for hosts without a persistent disk.
+
+### D-019 Correct logo (1 Dec 2026)
+
+- Decided by: owner. Found while running the site locally before the first deploy.
+- `logo-new.png`, `logo-new.webp`, `logo-1024x1024.png` and `logo-1024x1024-transparent.png`
+  showed another company's logo ("International Schooling"), not Mom's Era. D-009 chose them by
+  file name without opening them. They are deleted.
+- The only logo now is `public/brand/momscare-logo.png` (1254 x 1254, the round "Mom's Era, The
+  Era of Care" logo, supplied by the owner). It is used unchanged in the header, the admin panel,
+  the login page, the browser icon (`src/app/icon.png`, a byte-for-byte copy) and the social
+  sharing image. `NewLogo.png` was the same file and is removed.
+- The logo is square, so the header shows it small (80-96 px wide). A wide version for the header
+  can be added later if the owner supplies one.
+
+### D-020 Public site follows the owner's design reference (1 Dec 2026)
+
+- Decided by: owner ("jo upload kiya he waise same, jo jo change kr skte ho sb"). The reference is
+  the owner's Claude Design file "Moms Era Store" (Home, All products, Product, Enquiry List, Bulk /
+  return gift, Enquiry sent). It was shared at the start (S1.1) but could not be opened then, so the
+  first build followed a mockup of mine instead. That was a mistake; this replaces it.
+- Look: DM Serif Display for headings and Figtree for text (both SIL Open Font Licence, through
+  `next/font`); the design's colours, rounded cards and pill buttons; sticky header with logo, menu,
+  search and an Enquiry List button with a count; purple top bar; dark footer in four columns.
+- Two colours are slightly darker than in the design so small text passes the 4.5:1 contrast check
+  (S3.2): orange `#e8743b` becomes `#b8501d`, faint grey `#8d8296` becomes `#7d7287`.
+- The enquiry form now sits beside the Enquiry List on one page, as in the design. `/enquiry`
+  redirects there. After sending, the "Enquiry sent" screen shows the number, time, contact number,
+  value and items.
+- Nothing is hardcoded (CLAUDE.md rule 10): the top bar text, the label above the headline, the
+  headline (words in `*stars*` show in italic) and the "Why" points (`Title: description`) are under
+  Content › Home page; the minimum enquiry value in the top bar comes from Settings › Enquiry rules;
+  the menu shows the first two top-level categories from the database.
+- Additions beyond the SRS, each optional, through migration `0005_design_fields`:
+  - `price_range.tagline`: the small line above a range ("Little treats"), Settings › Price ranges.
+  - `product.specifications`: a details table, one `Label: value` per line, under each product.
+  - `enquiry.city`: asked on the website form ("helps us quote delivery"); optional in the API so
+    existing clients keep working. Shown in the admin enquiry page and the CSV.
+  - `enquiry.occasion`: bulk form chips (Birthday, Baby shower, Naming ceremony, Annaprashan, Other).
+- Kept from the SRS although the design leaves them out: the optional email field on the enquiry
+  form, and "What would you like?" (products or category) on the bulk form (SRS 4.5).
+- Category pictures: the category's own picture if set, otherwise the first picture of its first
+  product. Where no photo exists yet, a soft striped placeholder is shown, as in the design.
+- Product cards show a "% off" badge when the MRP is above the price, otherwise "New" for new
+  arrivals; "Hide unavailable items" (`?hide=1`) leaves out what is out of stock.
+- The admin panel keeps its layout; only its fonts changed with the site's.
 
 ## Open questions (owner to answer before the step named)
 

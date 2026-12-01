@@ -23,7 +23,7 @@ export default async function ContentPage({ params }: PageProps<"/[page]">) {
   if (!slug) notFound();
   const page = await data.page(slug);
   return (
-    <article className="space-y-5">
+    <article className="mx-auto max-w-3xl space-y-5 px-5 pb-14 pt-8">
       <h1 className={site.h1}>{page.title}</h1>
       <RichText body={page.body} />
       {slug === "contact" && <ContactDetails />}

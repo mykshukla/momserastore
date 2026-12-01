@@ -48,7 +48,7 @@ export async function retryAlertAction(enquiryId: number): Promise<ActionState> 
 
 // ---------- Price ranges ----------
 
-const rangeInput = (fd: FormData) => ({ label: text(fd, "label"), minPrice: text(fd, "minPrice"), maxPrice: text(fd, "maxPrice") });
+const rangeInput = (fd: FormData) => ({ label: text(fd, "label"), tagline: text(fd, "tagline"), minPrice: text(fd, "minPrice"), maxPrice: text(fd, "maxPrice") });
 
 export async function createPriceRangeAction(_: ActionState, fd: FormData): Promise<ActionState> {
   const actor = await requireAdmin();

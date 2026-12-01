@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* Brand palette sampled from the logo (CLAUDE.md). Close readings, not official codes:
-   replace with the designer's exact values when the owner confirms them. */
+   replace with the designer's exact values when the owner confirms them. Used by the admin panel. */
 @theme {
   --color-brand-deep-purple: #571993;
   --color-brand-purple: #7522a8;
@@ -10,11 +10,45 @@
   --color-brand-peach: #fd915e;
   --color-brand-blush: #fdf2f3;
 
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Public site colours from the owner's Claude Design reference (D-020). Two are a little darker
+     than the design so small text stays readable (contrast 4.5:1): orange #e8743b -> #b8501d and
+     faint grey #8d8296 -> #7d7287. */
+  --color-ink: #2b2233;
+  --color-plum: #3a1f52;
+  --color-grape: #6a2c91;
+  --color-grape-dark: #52206f;
+  --color-lilac: #f4eefa;
+  --color-muted: #6f6478;
+  --color-muted-dark: #5b4f66;
+  --color-faint: #7d7287;
+  --color-line: #ecdfe8;
+  --color-soft: #fdf7f8;
+  --color-rose: #fbe8ea;
+  --color-peach-soft: #fbd3bd;
+  --color-peach-ink: #8a3d12;
+  --color-warn-soft: #fdeee4;
+  --color-ember: #b8501d;
+  --color-mist: #e6d9ef;
+  --color-whatsapp: #1f7a4d;
+  --color-error: #a3261f;
+
+  --font-sans: var(--font-figtree);
+  --font-serif: var(--font-dm-serif);
 }
 
 body {
-  background: var(--color-brand-blush);
-  color: #171717;
+  background: #fff;
+  color: var(--color-ink);
+}
+
+::selection {
+  background: #f6d5da;
+}
+
+/* Decorative stand-in where the owner has not added a photo yet. */
+.placeholder-stripes {
+  background: repeating-linear-gradient(135deg, #f6d5da 0 16px, #f9dfe3 16px 32px);
+}
+.placeholder-stripes-dark {
+  background: repeating-linear-gradient(135deg, #52306d 0 12px, #5a3676 12px 24px);
 }

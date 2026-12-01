@@ -44,5 +44,5 @@ drizzle-kit (MIT), tsx (MIT).
   attribution, which its own package carries.
 - The list above was made on a Mac; the Linux server installs the Linux build of the same
   packages (for example `@img/sharp-libvips-linux-x64`), under the same licences.
-- Fonts: Geist, through `next/font`, SIL Open Font Licence 1.1.
+- Fonts: Figtree and DM Serif Display (from the owner's design, D-020), through `next/font`, SIL Open Font Licence 1.1.
 - Brand logo files in `public/brand/` belong to Mom's Era Store.

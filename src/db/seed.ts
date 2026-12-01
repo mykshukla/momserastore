@@ -18,13 +18,20 @@ export const SETTINGS: Record<string, unknown> = {
   "seo.site_description": "Mom's Era Store: stationery, kids' products, kitchen and home essentials, gifts and return gifts. Send one enquiry for many products.",
   // Starting text for the owner to replace in admin (Content). Policy pages are placeholders on purpose.
   "content.home": {
-    heroHeadline: "Everyday finds for every family",
+    announcement: "Enquire online, confirm on WhatsApp. Bulk return gifts welcome",
+    heroKicker: "New arrivals",
+    heroHeadline: "Everyday finds for *every family*",
     heroText: "Stationery, kids' products, kitchen and home essentials, gifts and more. Collect what you like and send us one enquiry.",
     heroImage: null,
     bulkTitle: "Buying for a party, school or office?",
     bulkText: "Tell us what you need and how many. We will suggest options and share prices with you directly.",
     whyTitle: "Why Mom's Era",
-    whyPoints: ["Many categories in one place", "Small minimum quantities on most products", "Personal help on WhatsApp and phone"],
+    whyPoints: [
+      "Many categories in one place: stationery, kids' products, kitchen, home and gifts.",
+      "Small minimum quantities: most products start from one piece.",
+      "A real person replies: your enquiry comes to us, and we confirm everything on WhatsApp.",
+      "Bulk without the hassle: return gifts and office orders, packed for your event.",
+    ],
   },
   "content.page.about": { title: "About Us", body: "Mom's Era Store is a value and variety store. The Era of Care.\n\nThe owner will add the store's story here." },
   "content.page.contact": { title: "Contact Us", body: "We are happy to help with products, quantities and delivery." },

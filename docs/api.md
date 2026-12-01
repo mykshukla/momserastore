@@ -35,7 +35,8 @@ They return published catalogue data only, never customer details.
 
 ### `GET /api/v1/categories`
 
-Shown categories in display order, each with its shown subcategories.
+Shown categories in display order, each with its shown subcategories, `productCount` (shown
+products, subcategories included) and `image` (the category's picture, else its first product's).
 
 ```json
 { "ok": true, "data": [ { "id": 1, "name": "Stationery & School Supplies", "slug": "stationery-school-supplies", "description": null, "children": [] } ] }
@@ -45,7 +46,7 @@ Shown categories in display order, each with its shown subcategories.
 
 Query (all optional): `q` (name or SKU), `category` (id; includes its subcategories), `price`
 (price range id), `availability` (`available` | `out_of_stock` | `enquire`), `featured=1`,
-`new=1`, `sort` (`newest` | `name` | `price_asc` | `price_desc`), `page` (24 per page).
+`new=1`, `hide=1` (leave out what is out of stock), `sort` (`newest` | `name` | `price_asc` | `price_desc`), `page` (24 per page).
 
 ```json
 { "ok": true, "data": { "rows": [ { "id": 12, "slug": "gel-pen", "name": "Gel pen", "sellingPrice": "10.00", "mrp": "15.00", "minimumQuantity": 5, "availabilityStatus": "available", "isFeatured": false, "isNew": true, "image": { "path": "products/…webp", "alt": "Blue gel pen" }, "hasVariants": false } ], "total": 1, "page": 1, "pageSize": 24 } }
@@ -55,13 +56,13 @@ Image URLs are `/media/<path>`.
 
 ### `GET /api/v1/products/{id}`
 
-One published product with `sku`, `description`, `category` (with `parent`), `images` (in order)
+One published product with `sku`, `description`, `specifications` (lines of `Label: value`), `category` (with `parent`), `images` (in order)
 and active `variants` (`id`, `name`, `value`, `additionalPrice`). 404 if not public.
 
 ### `GET /api/v1/price-ranges`
 
 ```json
-{ "ok": true, "data": [ { "id": 5, "label": "₹501+", "minPrice": "501.00", "maxPrice": null } ] }
+{ "ok": true, "data": [ { "id": 5, "label": "₹501+", "tagline": "Special occasions", "minPrice": "501.00", "maxPrice": null, "productCount": 4 } ] }
 ```
 
 `maxPrice: null` means no upper limit.
@@ -83,21 +84,22 @@ Always 200: `data` has `ok`, `lines` (with server prices), `total`, `rules` (`mo
 ### `POST /api/v1/enquiries`
 
 ```json
-{ "name": "Priya Sharma", "mobile": "98765 43210", "email": "priya@example.com", "message": "Need by Friday", "marketingConsent": false, "lines": [ { "productId": 12, "quantity": 5 } ] }
+{ "name": "Priya Sharma", "mobile": "98765 43210", "city": "Pune", "email": "priya@example.com", "message": "Need by Friday", "marketingConsent": false, "lines": [ { "productId": 12, "quantity": 5 } ] }
 ```
 
 201: `{ "enquiryNumber": "ME-2026-00001" }`. 400 for a bad field, 422 with `error.errors` when the
 list breaks a rule, 429 when rate limited. `mobile`: Indian mobile numbers only. A field named
-`website` must be empty (spam trap). The email alert is sent after the response; it never undoes
+`website` must be empty (spam trap). `city` is optional (the website form asks for it). The email alert is sent after the response; it never undoes
 the saved enquiry.
 
 ### `POST /api/v1/bulk-enquiries`
 
 ```json
-{ "name": "Ravi", "mobile": "7012345678", "productOrCategory": "Return gifts for 40 kids", "quantity": 40, "eventDate": "2026-12-20", "budgetPerGift": "75", "message": "", "marketingConsent": false }
+{ "name": "Ravi", "mobile": "7012345678", "occasion": "Birthday", "productOrCategory": "Return gifts for 40 kids", "quantity": 40, "eventDate": "2026-12-20", "budgetPerGift": "75", "message": "", "marketingConsent": false }
 ```
 
-201 with `enquiryNumber`. No MOV check (the team checks it).
+201 with `enquiryNumber`. No MOV check (the team checks it). `occasion` is optional: `Birthday`,
+`Baby shower`, `Naming ceremony`, `Annaprashan` or `Other`.
 
 ### `GET /api/v1/health`
 

@@ -16,7 +16,7 @@ async function shop(tx: Tx) {
   return { actor, cat, p };
 }
 
-const customer = { name: "  Priya Sharma ", mobile: "98765 43210", email: "priya@example.com", message: "Need by Friday" };
+const customer = { name: "  Priya Sharma ", mobile: "98765 43210", city: " Pune ", email: "priya@example.com", message: "Need by Friday" };
 const ip = () => `10.0.0.${Math.floor(Math.random() * 250)}`;
 const enquiries = async (tx: Tx) => (await tx.select({ n: count() }).from(enquiry))[0].n;
 
@@ -34,6 +34,7 @@ describe("submitting an enquiry (SRS 4.3, 7.3, 12)", () => {
         customerName: "Priya Sharma",
         mobileE164: "+919876543210",
         email: "priya@example.com",
+        city: "Pune",
         indicativeTotal: "241.00",
         status: "new",
         marketingConsent: false,
@@ -113,7 +114,7 @@ describe("bulk and return-gift enquiry (SRS 4.5)", () => {
       await shop(tx);
       const r = await submitBulkEnquiry(
         tx,
-        { name: "Ravi", mobile: "+91 7012345678", productOrCategory: "Return gifts for 40 kids", quantity: "40", eventDate: "2026-12-20", budgetPerGift: "75", message: "" },
+        { name: "Ravi", mobile: "+91 7012345678", occasion: "Birthday", productOrCategory: "Return gifts for 40 kids", quantity: "40", eventDate: "2026-12-20", budgetPerGift: "75", message: "" },
         { ip: ip() },
       );
       if (!r.ok) throw new Error(JSON.stringify(r));
@@ -121,6 +122,7 @@ describe("bulk and return-gift enquiry (SRS 4.5)", () => {
       expect(e).toMatchObject({
         type: "bulk",
         mobileE164: "+917012345678",
+        occasion: "Birthday",
         bulkProductOrCategory: "Return gifts for 40 kids",
         bulkQuantity: 40,
         eventDate: "2026-12-20",
@@ -137,6 +139,7 @@ describe("bulk and return-gift enquiry (SRS 4.5)", () => {
       expect(await submitBulkEnquiry(tx, { ...ok, productOrCategory: "" }, { ip: ip() })).toMatchObject({ ok: false, code: "invalid" });
       expect(await submitBulkEnquiry(tx, { ...ok, quantity: "2.5" }, { ip: ip() })).toMatchObject({ ok: false, code: "invalid" });
       expect(await submitBulkEnquiry(tx, { ...ok, eventDate: "2026-02-31" }, { ip: ip() })).toMatchObject({ ok: false, code: "invalid" });
+      expect(await submitBulkEnquiry(tx, { ...ok, occasion: "Wedding" }, { ip: ip() })).toMatchObject({ ok: false, code: "invalid" }); // only the listed occasions
       expect((await submitBulkEnquiry(tx, ok, { ip: ip() })).ok).toBe(true);
     }));
 });

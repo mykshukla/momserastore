@@ -39,15 +39,16 @@ test("Enquiry List checks MOQ and MOV on the server, and MOV changes in admin ap
 
   // Add the pen from its page: quantity starts at its MOQ.
   await visitor.goto(`/products/${pen.slug}`);
-  await expect(visitor.getByLabel("Quantity")).toHaveValue("5");
+  await expect(visitor.getByLabel("Quantity", { exact: true })).toHaveValue("5");
   await visitor.getByRole("button", { name: "Add to Enquiry List" }).click();
   await expect(visitor.getByText("Added to your Enquiry List.")).toBeVisible();
   await expect(visitor.getByRole("banner").getByRole("link", { name: /Enquiry List/ })).toContainText("1");
 
-  // Add the bottle from the product list (Enquire adds its minimum quantity).
+  // Add the bottle from the product list (the card button adds its minimum quantity).
   await visitor.goto(`/products?q=${encodeURIComponent(tag)}`);
-  await visitor.getByRole("button", { name: `Enquire about Bottle ${tag}` }).click();
-  await expect(visitor.getByRole("button", { name: `Enquire about Lamp ${tag}` })).toHaveCount(0); // out of stock
+  await visitor.getByRole("button", { name: `Add to Enquiry List: Bottle ${tag}` }).click();
+  await expect(visitor.getByRole("link", { name: `In your list ✓: Bottle ${tag}` })).toBeVisible();
+  await expect(visitor.getByRole("listitem").filter({ hasText: `Lamp ${tag}` }).getByRole("button", { name: "Out of stock" })).toBeDisabled();
 
   await visitor.goto("/enquiry-list");
   await expect(main.getByRole("heading", { name: "Enquiry List", level: 1 })).toBeVisible();
@@ -55,14 +56,14 @@ test("Enquiry List checks MOQ and MOV on the server, and MOV changes in admin ap
   await expect(main.getByText("The combined indicative value is ₹149. The minimum for an enquiry is ₹199.")).toBeVisible();
 
   // MOQ 5 with quantity 4 is blocked with a clear message.
-  const penQty = main.getByRole("listitem").filter({ hasText: `Pen ${tag}` }).getByLabel("Quantity");
+  const penQty = main.getByRole("listitem").filter({ hasText: `Pen ${tag}` }).getByLabel("Quantity", { exact: true });
   await penQty.fill("4");
   await expect(main.getByText(`Pen ${tag}: the minimum quantity is 5. You asked for 4.`)).toBeVisible();
 
   // 10 pens + 1 bottle = 199: exactly the MOV, accepted.
   await penQty.fill("10");
   await expect(visitor.getByTestId("indicative-total")).toHaveText("₹199");
-  await expect(main.getByText("Your Enquiry List meets the store's rules.")).toBeVisible();
+  await expect(main.getByRole("button", { name: "Send enquiry" })).toBeEnabled(); // the list meets the rules
 
   // The owner raises MOV, then switches it off: the next check follows at once.
   await setRules(page, "250", true);
@@ -70,7 +71,7 @@ test("Enquiry List checks MOQ and MOV on the server, and MOV changes in admin ap
   await expect(main.getByText("The combined indicative value is ₹199. The minimum for an enquiry is ₹250.")).toBeVisible();
   await setRules(page, "250", false);
   await visitor.reload();
-  await expect(main.getByText("Your Enquiry List meets the store's rules.")).toBeVisible();
+  await expect(main.getByRole("button", { name: "Send enquiry" })).toBeEnabled(); // the list meets the rules
   await setRules(page, "199", true); // back to the starting rule for other tests
 
   // Remove a line.

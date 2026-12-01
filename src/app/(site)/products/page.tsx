@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { connection } from "next/server";
-import { Filters, queryOf } from "../_ui/filters";
+import { queryOf, ShopHeader, ShopLayout, ShopSidebar } from "../_ui/filters";
 import { ProductGrid } from "../_ui/product-grid";
 import { site } from "../_ui/styles";
 import * as data from "../_data";
@@ -20,11 +21,26 @@ export default async function AllProductsPage({ searchParams }: PageProps<"/prod
   const query = queryOf(sp);
   const filters = publicFiltersFrom((k) => query[k]);
   const [result, categories, priceRanges, blocked] = await Promise.all([data.products(filters), data.categories(), data.priceRanges(), data.blockedAvailability()]);
+  const title = filters.q ? `Results for “${filters.q}”` : filters.isFeatured ? "Featured" : filters.isNew ? "New arrivals" : "All products";
   return (
-    <div className="space-y-5">
-      <h1 className={site.h1}>All products</h1>
-      <Filters filters={filters} categories={categories} priceRanges={priceRanges} />
-      <ProductGrid result={result} query={query} blocked={blocked} />
+    <div className={`${site.container} pb-14 pt-6`}>
+      <ShopHeader
+        title={title}
+        total={result.total}
+        query={query}
+        filters={filters}
+        crumbs={
+          <>
+            <Link href="/" className={site.link}>
+              Home
+            </Link>{" "}
+            / All products
+          </>
+        }
+      />
+      <ShopLayout sidebar={<ShopSidebar query={query} filters={filters} categories={categories} priceRanges={priceRanges} />}>
+        <ProductGrid result={result} query={query} blocked={blocked} />
+      </ShopLayout>
     </div>
   );
 }

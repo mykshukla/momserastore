@@ -159,8 +159,8 @@ export async function exportEnquiriesCsv(db: DbOrTx, actor: AdminActor, f: Enqui
         .orderBy(asc(enquiryItem.id))
     : [];
   const header = [
-    "Enquiry number", "Type", "Received", "Status", "Name", "Mobile", "Email", "Items", "Indicative value",
-    "Products / category", "Quantity", "Event date", "Budget per gift", "Message", "Wants WhatsApp offers",
+    "Enquiry number", "Type", "Received", "Status", "Name", "Mobile", "Email", "City", "Items", "Indicative value",
+    "Occasion", "Products / category", "Quantity", "Event date", "Budget per gift", "Message", "Wants WhatsApp offers",
   ];
   const lines = rows.map((e) =>
     [
@@ -171,11 +171,13 @@ export async function exportEnquiriesCsv(db: DbOrTx, actor: AdminActor, f: Enqui
       e.customerName,
       c.mobile(e.mobileE164),
       c.email(e.email),
+      e.city,
       items
         .filter((i) => i.enquiryId === e.id)
         .map((i) => `${i.productNameSnapshot}${i.variantLabelSnapshot ? ` (${i.variantLabelSnapshot})` : ""} x ${i.quantity} @ ${i.unitPriceSnapshot}`)
         .join("; "),
       e.indicativeTotal,
+      e.occasion,
       e.bulkProductOrCategory,
       e.bulkQuantity,
       e.eventDate,

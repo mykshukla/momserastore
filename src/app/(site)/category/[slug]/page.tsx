@@ -3,7 +3,7 @@ import Link from "next/link";
 import * as data from "../../_data";
 import { pageMeta } from "../../_ui/meta";
 import { notFound } from "next/navigation";
-import { Filters, queryOf } from "../../_ui/filters";
+import { queryOf, ShopHeader, ShopLayout, ShopSidebar } from "../../_ui/filters";
 import { ProductGrid } from "../../_ui/product-grid";
 import { site } from "../../_ui/styles";
 import { publicFiltersFrom } from "@/modules/catalogue/public";
@@ -24,50 +24,43 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
   if (!category) notFound();
   const query = queryOf(await searchParams);
   const filters = { ...publicFiltersFrom((k) => query[k]), categoryId: category.id };
-  const [result, priceRanges, blocked] = await Promise.all([data.products(filters), data.priceRanges(), data.blockedAvailability()]);
+  const [result, categories, priceRanges, blocked] = await Promise.all([data.products(filters), data.categories(), data.priceRanges(), data.blockedAvailability()]);
 
   return (
-    <div className="space-y-5">
-      <nav aria-label="Breadcrumb" className="text-sm">
-        <ol className="flex flex-wrap gap-1 text-neutral-700">
-          <li>
-            <Link href="/products" className={site.link}>
-              All products
-            </Link>
-          </li>
-          {category.parent && (
+    <div className={`${site.container} pb-14 pt-6`}>
+      <ShopHeader
+        title={category.name}
+        total={result.total}
+        query={query}
+        filters={filters}
+        crumbs={
+          <ol className="flex flex-wrap gap-1">
             <li>
-              <span aria-hidden="true">/ </span>
-              <Link href={`/category/${category.parent.slug}`} className={site.link}>
-                {category.parent.name}
+              <Link href="/" className={site.link}>
+                Home
               </Link>
             </li>
-          )}
-          <li aria-current="page">
-            <span aria-hidden="true">/ </span>
-            {category.name}
-          </li>
-        </ol>
-      </nav>
-      <div>
-        <h1 className={site.h1}>{category.name}</h1>
-        {category.description && <p className="mt-2 max-w-prose text-neutral-700">{category.description}</p>}
-      </div>
-      {category.children.length > 0 && (
-        <nav aria-label="Subcategories">
-          <ul className="flex flex-wrap gap-2">
-            {category.children.map((c) => (
-              <li key={c.id}>
-                <Link href={`/category/${c.slug}`} className={`${site.focus} block rounded-full bg-brand-blush px-3 py-1 text-sm text-brand-deep-purple hover:bg-purple-100`}>
-                  {c.name}
+            {category.parent && (
+              <li>
+                <span aria-hidden="true">/ </span>
+                <Link href={`/category/${category.parent.slug}`} className={site.link}>
+                  {category.parent.name}
                 </Link>
               </li>
-            ))}
-          </ul>
-        </nav>
-      )}
-      <Filters filters={filters} priceRanges={priceRanges} />
-      <ProductGrid result={result} query={query} blocked={blocked} />
+            )}
+            <li aria-current="page">
+              <span aria-hidden="true">/ </span>
+              {category.name}
+            </li>
+          </ol>
+        }
+      />
+      {category.description && <p className="-mt-2 mb-5 max-w-prose text-muted-dark">{category.description}</p>}
+      <ShopLayout
+        sidebar={<ShopSidebar query={query} filters={filters} categories={categories} currentCategory={{ id: category.id, slug: category.slug }} priceRanges={priceRanges} />}
+      >
+        <ProductGrid result={result} query={query} blocked={blocked} />
+      </ShopLayout>
     </div>
   );
 }

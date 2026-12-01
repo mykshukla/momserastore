@@ -83,3 +83,9 @@ export async function seo() {
   mark();
   return getSeoSettings(db);
 }
+
+export async function enquiryRules() {
+  "use cache";
+  mark();
+  return getEnquiryRules(db);
+}

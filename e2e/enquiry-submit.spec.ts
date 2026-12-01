@@ -32,28 +32,31 @@ test("a visitor sends an enquiry from the Enquiry List, gets a number, and can a
   await visitor.goto(`/products/${product.slug}`);
   await visitor.getByRole("button", { name: "Add to Enquiry List" }).click();
   await visitor.goto("/enquiry-list");
-  await expect(visitor.getByText("Your Enquiry List meets the store's rules.")).toBeVisible();
+  await expect(visitor.getByTestId("indicative-total")).toHaveText("₹200");
+  await expect(visitor.getByRole("button", { name: "Send enquiry" })).toBeEnabled(); // the list meets the rules
 
   // The WhatsApp link only opens a prefilled chat: name, id, price and quantity, nothing saved.
-  const wa = new URL((await visitor.getByRole("link", { name: "Ask on WhatsApp instead" }).getAttribute("href"))!);
+  const wa = new URL((await visitor.getByRole("link", { name: "Send this list on WhatsApp" }).getAttribute("href"))!);
   expect(wa.origin + wa.pathname).toBe("https://wa.me/919876543210");
   expect(wa.searchParams.get("text")).toContain(`Gift box ${tag} (ID ${product.id}) × 2 at ₹100 each = ₹200`);
 
-  // The form refuses a bad mobile number and keeps what was typed.
-  await visitor.getByRole("link", { name: "Continue to send enquiry" }).click();
+  // The form (beside the list, D-020) refuses a bad mobile number and keeps what was typed.
   await visitor.getByLabel("Your name").fill("Priya Sharma");
+  await visitor.getByLabel("City").fill("Pune");
   await visitor.getByLabel("Mobile number").fill("12345");
   await visitor.getByRole("button", { name: "Send enquiry" }).click();
   await expect(visitor.getByText("Enter a 10-digit Indian mobile number.")).toBeVisible();
   await expect(visitor.getByLabel("Your name")).toHaveValue("Priya Sharma");
 
   await visitor.getByLabel("Mobile number").fill("+91 98765 00001");
-  await expect(visitor.getByLabel("Send me offers on WhatsApp (optional). You can ask us to stop at any time.")).not.toBeChecked();
+  await expect(visitor.getByLabel("Send me offers and new arrivals on WhatsApp")).not.toBeChecked();
   await visitor.getByRole("button", { name: "Send enquiry" }).click();
   const number = (await visitor.getByTestId("enquiry-number").textContent())!;
   expect(number).toMatch(/^ME-\d{4}-\d{5}$/);
-  await expect(visitor.getByText("This is not an order.")).toBeVisible();
-  await expect(visitor.getByRole("link", { name: "Ask on WhatsApp instead" })).toHaveAttribute("href", new RegExp(number));
+  await expect(visitor.getByRole("heading", { name: "Enquiry sent" })).toBeVisible();
+  await expect(visitor.getByText("This is an enquiry, not an order.")).toBeVisible();
+  await expect(visitor.getByText("+91 98765 00001")).toBeVisible();
+  await expect(visitor.getByRole("link", { name: "Chat with us now" })).toHaveAttribute("href", new RegExp(number));
   await expect(visitor.getByRole("banner").getByRole("link", { name: "Enquiry List", exact: true })).toBeVisible(); // list emptied
 
   // No mail server in e2e: the enquiry is saved and the unsent alert shows on the dashboard.
@@ -78,10 +81,12 @@ test("a visitor sends a bulk / return-gift enquiry (SRS 4.5)", async ({ page }) 
   await page.goto("/bulk-enquiry");
   await page.getByLabel("Your name").fill("Meena");
   await page.getByLabel("Mobile number").fill("7012345678");
-  await page.getByLabel("Products or category you need").fill("Return gifts for 30 kids");
-  await page.getByLabel("Quantity").fill("30");
+  await page.getByText("Baby shower", { exact: true }).click(); // occasion chip (D-020)
+  await page.getByLabel("What would you like?").fill("Return gifts for 30 kids");
+  await page.getByLabel("Number of gifts").fill("30");
   await page.getByLabel("Event date (optional)").fill("2026-12-24");
-  await page.getByLabel("Budget per gift in ₹ (optional)").fill("80");
-  await page.getByRole("button", { name: "Send bulk enquiry" }).click();
+  await page.getByLabel("Budget per gift (optional)").fill("80");
+  await page.getByRole("button", { name: "Request quote" }).click();
   await expect(page.getByTestId("enquiry-number")).toHaveText(/^ME-\d{4}-\d{5}$/);
+  await expect(page.getByText("₹80")).toBeVisible();
 });

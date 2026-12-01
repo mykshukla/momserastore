@@ -24,6 +24,7 @@ const productSchema = z
       .default(null),
     slug: optionalSlug,
     description: optionalText(5000),
+    specifications: optionalText(3000),
     sellingPrice: money("Selling price"),
     mrp: optionalMoney("MRP"),
     minimumQuantity: z.coerce

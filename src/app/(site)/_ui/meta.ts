@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 const SITE = "Mom's Era Store";
 // D-009: the transparent square logo is the default image when a page is shared.
-const LOGO = { url: "/brand/logo-1024x1024-transparent.png", width: 1024, height: 1024, alt: SITE };
+const LOGO = { url: "/brand/momscare-logo.png", width: 1254, height: 1254, alt: SITE };
 
 /** Title, description, canonical link and sharing tags for one public page (SRS 9.4). */
 export function pageMeta(m: { title: string; description: string; path: string; image?: { url: string; alt: string }; noindex?: boolean }): Metadata {

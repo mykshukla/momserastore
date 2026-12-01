@@ -31,17 +31,17 @@ test("only published products in shown categories reach the public pages and API
   // A visitor, not logged in.
   const visitor = await (await browser.newContext()).newPage();
   await visitor.goto(`/products?q=${encodeURIComponent(tag)}`);
-  const cards = visitor.getByRole("main").getByRole("listitem");
+  const cards = visitor.getByRole("main").getByRole("list", { name: "Products" }).getByRole("listitem");
   await expect(cards).toHaveCount(2);
   await expect(visitor.getByRole("heading", { name: `Gel pen ${tag}` })).toBeVisible();
   await expect(visitor.getByRole("heading", { name: `Draft pencil ${tag}` })).toHaveCount(0);
-  await expect(cards.filter({ hasText: `Gel pen ${tag}` })).toContainText("Minimum quantity: 5");
+  await expect(cards.filter({ hasText: `Gel pen ${tag}` })).toContainText("min 5");
 
   // Product details.
-  await visitor.getByRole("link", { name: `View details of Gel pen ${tag}` }).click();
+  await visitor.getByRole("link", { name: `Gel pen ${tag}`, exact: true }).click();
   await expect(visitor.getByRole("heading", { level: 1, name: `Gel pen ${tag}` })).toBeVisible();
   await expect(visitor.getByRole("article").getByText("₹10", { exact: true })).toBeVisible();
-  await expect(visitor.getByRole("main")).toContainText("Minimum quantity5");
+  await expect(visitor.getByRole("main")).toContainText("Minimum qty5");
   // Next streams pages, so a missing product is a "not found" page marked noindex (status 200; see D-010).
   await visitor.goto(`/products/${draft.slug}`);
   await expect(visitor.getByText("This page could not be found.")).toBeVisible();
@@ -51,9 +51,9 @@ test("only published products in shown categories reach the public pages and API
   // Shop by price: the open-ended range includes ₹1,25,000 (no upper limit).
   await visitor.goto("/shop-by-price");
   await visitor.getByRole("link", { name: "₹501+" }).click();
-  await visitor.getByLabel("Search").fill(tag);
-  await visitor.getByRole("button", { name: "Show products" }).click();
-  const priced = visitor.getByRole("main").getByRole("listitem");
+  await visitor.waitForURL(/[?&]price=\d+/);
+  await visitor.goto(`${visitor.url()}&q=${encodeURIComponent(tag)}`); // header search box, as a URL
+  const priced = visitor.getByRole("main").getByRole("list", { name: "Products" }).getByRole("listitem");
   await expect(priced).toHaveCount(1);
   await expect(priced).toContainText(`Fountain pen ${tag}`);
 
@@ -83,5 +83,5 @@ test("only published products in shown categories reach the public pages and API
   await expect(page.getByRole("row", { name: new RegExp(`Stationery ${tag}`) })).toContainText("Hidden");
   expect((await api.get(`/api/v1/products/${dear.id}`)).status()).toBe(404);
   await visitor.goto(`/products?q=${encodeURIComponent(tag)}`);
-  await expect(visitor.getByText("No products match.").filter({ visible: true })).toBeVisible();
+  await expect(visitor.getByText("No products match these filters").filter({ visible: true })).toBeVisible();
 });

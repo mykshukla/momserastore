@@ -15,7 +15,7 @@ export default async function ChangePasswordPage() {
   const actor = await getCurrentAdmin();
   if (!actor) redirect("/admin/login");
   return (
-    <main className="flex flex-1 items-center justify-center px-4 py-12">
+    <main className="flex flex-1 items-center justify-center bg-brand-blush px-4 py-12">
       <div className={`${ui.card} w-full max-w-sm`}>
         <h1 className={ui.h1}>Change your password</h1>
         {actor.mustChangePassword && (

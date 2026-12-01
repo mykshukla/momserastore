@@ -9,16 +9,16 @@ import { ACCEPTED_IMAGE_TYPES } from "@/modules/media/images";
 
 export const instant = false;
 
-function TextField({ name, label, value, rows, max }: { name: string; label: string; value: string; rows?: number; max: number }) {
+function TextField({ name, label, value, rows, max, optional }: { name: string; label: string; value: string; rows?: number; max: number; optional?: boolean }) {
   return (
     <div>
       <label htmlFor={name} className={ui.label}>
         {label}
       </label>
       {rows ? (
-        <textarea id={name} name={name} rows={rows} maxLength={max} required defaultValue={value} className={ui.input} />
+        <textarea id={name} name={name} rows={rows} maxLength={max} required={!optional} defaultValue={value} className={ui.input} />
       ) : (
-        <input id={name} name={name} maxLength={max} required defaultValue={value} className={ui.input} />
+        <input id={name} name={name} maxLength={max} required={!optional} defaultValue={value} className={ui.input} />
       )}
     </div>
   );
@@ -40,14 +40,16 @@ export default async function HomeContentPage() {
           Texts
         </h2>
         <ActionForm action={saveHomeContentAction} submitLabel="Save texts" className="mt-4 space-y-4">
-          <TextField name="heroHeadline" label="Banner headline" value={home.heroHeadline} max={120} />
+          <TextField name="announcement" label="Top bar (optional; the minimum enquiry value is added automatically)" value={home.announcement ?? ""} max={160} optional />
+          <TextField name="heroKicker" label="Small label above the headline (optional)" value={home.heroKicker ?? ""} max={60} optional />
+          <TextField name="heroHeadline" label="Banner headline (put *stars* around words to show them in italic)" value={home.heroHeadline} max={120} />
           <TextField name="heroText" label="Banner text" value={home.heroText} rows={2} max={400} />
           <TextField name="bulkTitle" label="Bulk and return gifts: title" value={home.bulkTitle} max={120} />
           <TextField name="bulkText" label="Bulk and return gifts: text" value={home.bulkText} rows={3} max={600} />
           <TextField name="whyTitle" label="Why section: title" value={home.whyTitle} max={120} />
           <div>
             <label htmlFor="whyPoints" className={ui.label}>
-              Why section: points (one per line, up to 8)
+              Why section: points (one per line, up to 8; write Title: description)
             </label>
             <textarea id="whyPoints" name="whyPoints" rows={4} required defaultValue={home.whyPoints.join("\n")} className={ui.input} />
           </div>

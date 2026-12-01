@@ -13,7 +13,7 @@ import { listPriceRanges } from "@/modules/settings/price-ranges";
 
 export const instant = false;
 
-function RangeFields({ id, r }: { id: string; r?: { label: string; minPrice: string; maxPrice: string | null } }) {
+function RangeFields({ id, r }: { id: string; r?: { label: string; tagline: string | null; minPrice: string; maxPrice: string | null } }) {
   return (
     <>
       <div>
@@ -34,6 +34,12 @@ function RangeFields({ id, r }: { id: string; r?: { label: string; minPrice: str
         </label>
         <input id={`label-${id}`} name="label" maxLength={40} defaultValue={r?.label} placeholder="Made from the prices" className={ui.input} />
       </div>
+      <div>
+        <label htmlFor={`tagline-${id}`} className={ui.label}>
+          Line above it (optional)
+        </label>
+        <input id={`tagline-${id}`} name="tagline" maxLength={40} defaultValue={r?.tagline ?? ""} placeholder="e.g. Little treats" className={ui.input} />
+      </div>
     </>
   );
 }
@@ -53,7 +59,7 @@ export default async function PriceRangesPage() {
               <h2 className={ui.h2}>{r.label}</h2>
               <span className="text-xs text-neutral-600">{r.status === "active" ? "Shown" : "Hidden"}</span>
             </div>
-            <ActionForm action={updatePriceRangeAction.bind(null, r.id)} submitLabel="Save" variant="secondary" className="grid gap-3 sm:grid-cols-4 sm:items-end">
+            <ActionForm action={updatePriceRangeAction.bind(null, r.id)} submitLabel="Save" variant="secondary" className="grid gap-3 sm:grid-cols-5 sm:items-end">
               <RangeFields id={String(r.id)} r={r} />
             </ActionForm>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -73,7 +79,7 @@ export default async function PriceRangesPage() {
         <h2 id="new-range" className={ui.h2}>
           New range
         </h2>
-        <ActionForm action={createPriceRangeAction} submitLabel="Add range" resetOnSuccess className="mt-3 grid gap-3 sm:grid-cols-4 sm:items-end">
+        <ActionForm action={createPriceRangeAction} submitLabel="Add range" resetOnSuccess className="mt-3 grid gap-3 sm:grid-cols-5 sm:items-end">
           <RangeFields id="new" />
         </ActionForm>
       </section>

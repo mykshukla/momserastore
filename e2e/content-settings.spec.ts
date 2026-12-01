@@ -10,12 +10,14 @@ test("the owner changes every piece of visible business text and setting without
 
   // Content › Home page: texts and banner image.
   await page.goto("/admin/content/home");
-  await visible(page, "Banner headline").fill(`Headline ${tag}`);
+  await visible(page, "Top bar (optional; the minimum enquiry value is added automatically)").fill(`Top bar ${tag}`);
+  await visible(page, "Small label above the headline (optional)").fill(`Kicker ${tag}`);
+  await visible(page, "Banner headline (put *stars* around words to show them in italic)").fill(`Headline *${tag}*`);
   await visible(page, "Banner text").fill(`Banner text ${tag}`);
   await visible(page, "Bulk and return gifts: title").fill(`Bulk title ${tag}`);
   await visible(page, "Bulk and return gifts: text").fill(`Bulk text ${tag}`);
   await visible(page, "Why section: title").fill(`Why ${tag}`);
-  await visible(page, "Why section: points (one per line, up to 8)").fill(`Point one ${tag}\nPoint two ${tag}`);
+  await visible(page, "Why section: points (one per line, up to 8; write Title: description)").fill(`Point one ${tag}: first\nPoint two ${tag}: second`);
   await page.getByRole("button", { name: "Save texts" }).click();
   await expect(page.getByText("Saved.")).toBeVisible();
   const banner = await sharp({ create: { width: 1600, height: 900, channels: 3, background: "#fd915e" } }).jpeg().toBuffer();
@@ -66,13 +68,17 @@ test("the owner changes every piece of visible business text and setting without
   await visitor.goto("/");
   const main = visitor.getByRole("main");
   await expect(main.getByRole("heading", { level: 1, name: `Headline ${tag}` })).toBeVisible();
+  await expect(main.getByRole("heading", { level: 1 }).locator("em")).toHaveText(tag); // *stars* make italic
+  await expect(main).toContainText(`Kicker ${tag}`);
+  await expect(visitor.getByText(`Top bar ${tag}`)).toBeVisible();
   await expect(main).toContainText(`Banner text ${tag}`);
   await expect(main.getByRole("img", { name: `Banner ${tag}` })).toBeVisible();
   await expect(main).toContainText(`Bulk title ${tag}`);
   await expect(main).toContainText(`Point two ${tag}`);
   await expect(main.getByRole("link", { name: rangeLabel })).toBeVisible();
   await expect(main.getByRole("link", { name: "Stationery & School Supplies" })).toBeVisible();
-  await expect(visitor.getByRole("banner").getByRole("link", { name: "WhatsApp us" })).toHaveAttribute("href", "https://wa.me/919876543210");
+  // header contact entry, in the top bar above the header (D-020)
+  await expect(visitor.getByRole("link", { name: "WhatsApp us" })).toHaveAttribute("href", "https://wa.me/919876543210");
   const footer = visitor.getByRole("contentinfo");
   await expect(footer).toContainText(`hello-${tag}@example.com`);
   await expect(footer).toContainText(`Shop 4, Market Road ${tag}`);
