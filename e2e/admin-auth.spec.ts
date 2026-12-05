@@ -98,7 +98,7 @@ test("owner adds a staff user; staff must change the temporary password and sees
   // Owner deactivates the staff user: the staff session ends at once.
   await logIn(page, OWNER.username, OWNER.password);
   await page.goto("/admin/administrator/users");
-  await page.getByRole("row").filter({ hasText: username }).getByRole("link", { name: "Amit" }).click();
+  await page.getByRole("row").filter({ hasText: username }).getByRole("link", { name: "Amit", exact: true }).click();
   page.once("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "Deactivate user" }).click();
   await expect(page.getByText("User deactivated and signed out.")).toBeVisible();

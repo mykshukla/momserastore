@@ -16,7 +16,7 @@ import { PERMISSIONS, type Permission } from "@/modules/auth/permissions";
 import { createRole, deleteRole, listRoles, updateRole } from "@/modules/auth/roles";
 import { revokeSession } from "@/modules/auth/session";
 import { requestPasswordReset, resetPasswordWithToken } from "@/modules/auth/password-reset";
-import { changeOwnPassword, changeUserRole, createUser, resetUserPassword, setUserStatus, signOutEverywhere, updateUserDetails } from "@/modules/auth/users";
+import { changeOwnPassword, changeUserRole, createUser, deleteUser, resetUserPassword, setUserStatus, signOutEverywhere, updateUserDetails } from "@/modules/auth/users";
 
 export type { ActionState };
 
@@ -134,6 +134,14 @@ export async function resetPasswordAction(userId: number, username: string): Pro
     temporaryPassword: await resetUserPassword(db, actor, userId),
     forUser: username,
   }));
+}
+
+export async function deleteUserAction(userId: number, backToList = false): Promise<ActionState> {
+  const actor = await requireAdmin();
+  return run(async () => {
+    await deleteUser(db, actor, userId);
+    return backToList ? { redirectTo: "/admin/administrator/users" } : { notice: "User deleted." };
+  });
 }
 
 export async function signOutEverywhereAction(userId: number): Promise<ActionState> {

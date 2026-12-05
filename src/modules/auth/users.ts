@@ -1,7 +1,7 @@
 import { and, asc, count, eq, ilike, ne, or, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import type { DbOrTx } from "@/db";
-import { adminUser, role } from "@/db/schema";
+import { adminUser, auditLog, enquiryRemark, role } from "@/db/schema";
 import { writeAudit } from "@/modules/audit/audit";
 import { assertCan } from "./access";
 import { AppError } from "./errors";
@@ -261,6 +261,32 @@ export async function resetUserPassword(db: DbOrTx, actor: AdminActor, userId: n
     await revokeAllSessions(tx, userId);
     await writeAudit(tx, { actorAdminId: actor.id, action: "user.reset_password", entityType: "user", entityId: userId });
     return temporaryPassword;
+  });
+}
+
+/**
+ * Deletes a user added by mistake. Anyone who has already done something (activity log, enquiry
+ * remarks) is kept for the record and must be deactivated instead; the log can't lose its "who".
+ */
+export async function deleteUser(db: DbOrTx, actor: AdminActor, userId: number) {
+  assertCan(actor, "users.manage");
+  return db.transaction(async (tx) => {
+    if (userId === actor.id) throw new AppError("conflict", "You can't delete yourself.");
+    const target = await loadTarget(tx, actor, userId);
+    if (target.isOwner) await ensureAnotherActiveOwner(tx, userId);
+    const [{ n: acted }] = await tx.select({ n: count() }).from(auditLog).where(eq(auditLog.actorAdminId, userId));
+    const [{ n: remarks }] = await tx.select({ n: count() }).from(enquiryRemark).where(eq(enquiryRemark.adminUserId, userId));
+    if (acted + remarks > 0) {
+      throw new AppError("conflict", `${target.user.displayName} has already worked in the admin panel, so they're kept for the record. Deactivate them instead.`);
+    }
+    await tx.delete(adminUser).where(eq(adminUser.id, userId));
+    await writeAudit(tx, {
+      actorAdminId: actor.id,
+      action: "user.delete",
+      entityType: "user",
+      entityId: userId,
+      before: { username: target.user.username, displayName: target.user.displayName, role: target.roleName },
+    });
   });
 }
 

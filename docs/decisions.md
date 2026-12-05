@@ -473,3 +473,7 @@ None at the moment.
 - "Add" forms on Users (own page), Roles, Categories and Price ranges open from an "+ Add …"
   button at the top instead of sitting open at the bottom.
 - Sidebar menus start closed; the menu holding the current page opens itself.
+- User rows have Edit, Activate/Deactivate and Delete. Delete is only for a user added by mistake:
+  anyone who has already worked in the panel (activity log entries or enquiry remarks) is kept for
+  the record and can only be deactivated. Nobody can delete or deactivate themselves, and the last
+  active Owner can't be removed.

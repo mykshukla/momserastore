@@ -8,6 +8,9 @@ export const ui = {
   primary: `inline-flex items-center justify-center rounded-md bg-brand-deep-purple px-4 py-2 text-sm font-medium text-white hover:bg-brand-purple disabled:opacity-60 ${focus}`,
   secondary: `inline-flex items-center justify-center rounded-md border border-brand-deep-purple px-4 py-2 text-sm font-medium text-brand-deep-purple hover:bg-brand-blush disabled:opacity-60 ${focus}`,
   danger: `inline-flex items-center justify-center rounded-md border border-red-700 px-4 py-2 text-sm font-medium text-red-800 hover:bg-red-50 disabled:opacity-60 ${focus}`,
+  // compact buttons for table rows
+  rowAction: `inline-flex items-center rounded-md border border-neutral-300 px-2.5 py-1 text-xs font-medium text-neutral-800 hover:border-brand-deep-purple hover:text-brand-deep-purple disabled:opacity-60 ${focus}`,
+  rowDanger: `inline-flex items-center rounded-md border border-red-300 px-2.5 py-1 text-xs font-medium text-red-800 hover:bg-red-50 disabled:opacity-60 ${focus}`,
   plain: `text-sm text-white underline disabled:opacity-60 ${focus}`,
   card: "rounded-xl border border-neutral-200 bg-white p-4 sm:p-6",
   h1: "text-xl font-semibold text-brand-deep-purple",

@@ -139,8 +139,9 @@ enquiries, roles, categories, logs) have a search box, filters, a "Rows" choice 
 
 - **Users**: **+ Add user** opens a form for name, username, mobile, email, role, address, city,
   state, pincode and a first password (give it to them privately; they change it at first login).
-  On a user's page you can edit their details, change their role, reset their password, sign them
-  out everywhere, or deactivate them. Nobody can deactivate themselves, and there is always at least one active Owner.
+  Each row has **Edit**, **Deactivate** (or **Activate**) and **Delete**. Delete only works for
+  someone added by mistake who never used the panel; anyone else can only be deactivated. On a
+  user's page you can also change their role, reset their password or sign them out everywhere. Nobody can deactivate themselves, and there is always at least one active Owner.
 - **Roles**: create your own roles (for example "Weekend helper") and choose what each can do.
 - **Rights**: all roles and their rights on one screen.
 - **Activity log**: who changed what, and when. It cannot be edited.

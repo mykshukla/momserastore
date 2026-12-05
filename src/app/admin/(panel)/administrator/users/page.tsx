@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { deleteUserAction, setUserStatusAction } from "../../../actions";
+import { ActionForm } from "../../../_ui/action-form";
 import { FilterSelect, listParams, Pager, Toolbar } from "../../../_ui/data-table";
 import { ui } from "../../../_ui/styles";
 import { db } from "@/db";
@@ -59,6 +61,9 @@ export default async function UsersPage({ searchParams }: PageProps<"/admin/admi
                 <th className={ui.th}>Role</th>
                 <th className={ui.th}>Last login</th>
                 <th className={ui.th}>Status</th>
+                <th className={ui.th}>
+                  <span className="sr-only">Actions</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -80,11 +85,14 @@ export default async function UsersPage({ searchParams }: PageProps<"/admin/admi
                   <td className={ui.td}>
                     <StatusPill status={u.status} mustChange={u.mustChangePassword} />
                   </td>
+                  <td className={ui.td}>
+                    <RowActions user={u} self={u.id === actor.id} locked={u.isOwner && !actor.isOwner} />
+                  </td>
                 </tr>
               ))}
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={6} className={`${ui.td} text-neutral-600`}>
+                  <td colSpan={7} className={`${ui.td} text-neutral-600`}>
                     No users match these filters.
                   </td>
                 </tr>
@@ -102,4 +110,35 @@ function StatusPill({ status, mustChange }: { status: string; mustChange: boolea
   const [label, tone] =
     status === "inactive" ? ["Deactivated", "bg-neutral-100 text-neutral-700"] : mustChange ? ["Must set password", "bg-amber-50 text-amber-900"] : ["Active", "bg-green-50 text-green-800"];
   return <span className={`inline-block whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${tone}`}>{label}</span>;
+}
+
+/** Edit, activate or deactivate, and delete, right in the row. The server checks each again. */
+function RowActions({ user, self, locked }: { user: { id: number; displayName: string; status: string }; self: boolean; locked: boolean }) {
+  return (
+    <div className="flex flex-wrap items-start gap-1.5">
+      <Link href={`/admin/administrator/users/${user.id}`} className={ui.rowAction} aria-label={`Edit ${user.displayName}`}>
+        Edit
+      </Link>
+      {!self && !locked && (
+        <>
+          {user.status === "active" ? (
+            <ActionForm
+              action={setUserStatusAction.bind(null, user.id, "inactive")}
+              submitLabel="Deactivate"
+              variant="rowAction"
+              confirmText={`Deactivate ${user.displayName}? They'll be signed out at once and can't log in until you activate them again.`}
+            />
+          ) : (
+            <ActionForm action={setUserStatusAction.bind(null, user.id, "active")} submitLabel="Activate" variant="rowAction" />
+          )}
+          <ActionForm
+            action={deleteUserAction.bind(null, user.id, false)}
+            submitLabel="Delete"
+            variant="rowDanger"
+            confirmText={`Delete ${user.displayName} for good? This can't be undone. Someone who has already worked in the panel can only be deactivated.`}
+          />
+        </>
+      )}
+    </div>
+  );
 }

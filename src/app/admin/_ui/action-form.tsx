@@ -10,7 +10,7 @@ type Props = {
   children?: ReactNode;
   /** Asks the user to confirm before submitting (deactivate, delete, reset). */
   confirmText?: string;
-  variant?: "primary" | "secondary" | "danger" | "plain";
+  variant?: "primary" | "secondary" | "danger" | "plain" | "rowAction" | "rowDanger";
   className?: string;
   /** Clear the fields after a successful submit (for "add" forms such as an image upload). */
   resetOnSuccess?: boolean;

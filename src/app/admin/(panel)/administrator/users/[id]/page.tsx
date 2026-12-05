@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   changeUserRoleAction,
+  deleteUserAction,
   resetPasswordAction,
   setUserStatusAction,
   signOutEverywhereAction,
@@ -97,6 +98,14 @@ export default async function UserPage({ params, searchParams }: PageProps<"/adm
               />
             ) : (
               <ActionForm action={setUserStatusAction.bind(null, user.id, "active")} submitLabel="Activate user" />
+            )}
+            {user.id !== actor.id && (
+              <ActionForm
+                action={deleteUserAction.bind(null, user.id, true)}
+                submitLabel="Delete user"
+                variant="danger"
+                confirmText={`Delete ${user.displayName} for good? This can't be undone. Someone who has already worked in the panel can only be deactivated.`}
+              />
             )}
           </section>
         </>

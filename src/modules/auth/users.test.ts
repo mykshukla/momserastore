@@ -6,7 +6,7 @@ import { AppError } from "./errors";
 import { login } from "./login";
 import { getSessionUser } from "./session";
 import { actorFor, KNOWN_PASSWORD, roleId } from "./test-fixtures";
-import { changeOwnPassword, changeUserRole, createUser, getUser, listUsers, resetUserPassword, setUserStatus, signOutEverywhere, updateUserDetails } from "./users";
+import { changeOwnPassword, changeUserRole, createUser, deleteUser, getUser, listUsers, resetUserPassword, setUserStatus, signOutEverywhere, updateUserDetails } from "./users";
 
 const PW = "first password 1";
 
@@ -166,5 +166,22 @@ describe("users", () => {
       expect(log.every((l) => l.actorAdminId === actor.id)).toBe(true);
       expect(JSON.stringify(log)).not.toContain(PW);
       expect(JSON.stringify(log)).not.toContain("argon2");
+    }));
+
+  it("deletes a user who has done nothing yet; anyone with history is deactivated instead", () =>
+    inRollback(async (tx) => {
+      const { actor } = await actorFor(tx, "Owner");
+      const rid = await roleId(tx, "Enquiry staff");
+      const { user: mistake } = await createUser(tx, actor, { username: "typo-user", displayName: "Typo", roleId: rid, password: PW });
+      await deleteUser(tx, actor, mistake.id);
+      expect(await getUser(tx, actor, mistake.id)).toBeNull();
+      const log = await tx.select().from(auditLog).where(eq(auditLog.entityId, String(mistake.id)));
+      expect(log.map((l) => l.action)).toContain("user.delete");
+
+      const { user: worked } = await createUser(tx, actor, { username: "worker", displayName: "Worker", roleId: rid, password: PW });
+      const workerActor = { ...actor, id: worked.id, isOwner: false };
+      await changeOwnPassword(tx, workerActor, PW, "worker own password");
+      expect(await code(deleteUser(tx, actor, worked.id))).toBe("conflict");
+      expect(await code(deleteUser(tx, actor, actor.id))).toBe("conflict"); // not yourself
     }));
 });
