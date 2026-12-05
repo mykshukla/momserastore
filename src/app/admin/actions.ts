@@ -15,7 +15,8 @@ import {
 import { PERMISSIONS, type Permission } from "@/modules/auth/permissions";
 import { createRole, deleteRole, listRoles, updateRole } from "@/modules/auth/roles";
 import { revokeSession } from "@/modules/auth/session";
-import { changeOwnPassword, changeUserRole, createUser, resetUserPassword, setUserStatus, signOutEverywhere } from "@/modules/auth/users";
+import { requestPasswordReset, resetPasswordWithToken } from "@/modules/auth/password-reset";
+import { changeOwnPassword, changeUserRole, createUser, resetUserPassword, setUserStatus, signOutEverywhere, updateUserDetails } from "@/modules/auth/users";
 
 export type { ActionState };
 
@@ -59,16 +60,58 @@ export async function changePasswordAction(_: ActionState, fd: FormData): Promis
 
 // ---------- Users ----------
 
+const userDetails = (fd: FormData) => ({
+  displayName: text(fd, "displayName"),
+  mobile: text(fd, "mobile"),
+  email: text(fd, "email"),
+  address: text(fd, "address"),
+  city: text(fd, "city"),
+  state: text(fd, "state"),
+  pincode: text(fd, "pincode"),
+});
+
 export async function createUserAction(_: ActionState, fd: FormData): Promise<ActionState> {
   const actor = await requireAdmin();
+  if (text(fd, "password") !== text(fd, "confirmPassword")) return { error: "The two passwords don't match." };
   return run(async () => {
-    const { user, temporaryPassword } = await createUser(db, actor, {
+    const { user } = await createUser(db, actor, {
+      ...userDetails(fd),
       username: text(fd, "username"),
-      displayName: text(fd, "displayName"),
       roleId: text(fd, "roleId"),
+      password: text(fd, "password"),
     });
-    return { notice: `User ${user.username} created.`, temporaryPassword, forUser: user.username };
+    return { redirectTo: `/admin/administrator/users/${user.id}?added=1` };
   });
+}
+
+export async function updateUserDetailsAction(userId: number, _: ActionState, fd: FormData): Promise<ActionState> {
+  const actor = await requireAdmin();
+  return run(async () => {
+    await updateUserDetails(db, actor, userId, userDetails(fd));
+    return { notice: "Details saved." };
+  });
+}
+
+// ---------- Forgot password (D-021), used before login ----------
+
+export async function forgotPasswordAction(_: ActionState, fd: FormData): Promise<ActionState> {
+  try {
+    await requestPasswordReset(db, text(fd, "login"));
+  } catch (e) {
+    console.error("Password reset email failed:", e instanceof Error ? e.message : e); // no address or token in the log
+  }
+  return { notice: "If that account has an email address, we've sent it a reset link. It works for 30 minutes." };
+}
+
+export async function resetPasswordByLinkAction(token: string, _: ActionState, fd: FormData): Promise<ActionState> {
+  if (text(fd, "newPassword") !== text(fd, "confirmPassword")) return { error: "The two passwords don't match." };
+  try {
+    await resetPasswordWithToken(db, token, text(fd, "newPassword"));
+  } catch (e) {
+    if (e instanceof AppError) return { error: e.message };
+    throw e;
+  }
+  return { redirectTo: "/admin/login?reset=1" };
 }
 
 export async function changeUserRoleAction(userId: number, _: ActionState, fd: FormData): Promise<ActionState> {

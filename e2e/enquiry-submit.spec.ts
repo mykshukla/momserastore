@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { logIn, OWNER } from "./fixtures";
+import { logIn, OWNER, openAdd } from "./fixtures";
 
 // Every enquiry below comes from one address and counts towards the rate limit (10 per 10 minutes,
 // across both projects), so this file sends as few as the checks need.
@@ -18,6 +18,8 @@ test("a visitor sends an enquiry from the Enquiry List, gets a number, and can a
   await saveSetting(page, "/admin/settings/notifications", "Send new-enquiry alerts to (email)", "owner@example.com");
 
   await page.goto("/admin/catalogue/categories");
+
+  await openAdd(page, "Add category");
   await page.getByLabel("Name", { exact: true }).filter({ visible: true }).fill(`Gifts ${tag}`);
   await page.getByRole("button", { name: "Create category" }).click();
   const href = await page.getByRole("link", { name: `Gifts ${tag}`, exact: true }).getAttribute("href");

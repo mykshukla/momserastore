@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { logIn, OWNER } from "./fixtures";
+import { goTo, logIn, OWNER } from "./fixtures";
 
 // Uses the bulk form so the Enquiry List rate limit stays free for enquiry-submit.spec.ts.
 
@@ -38,7 +38,7 @@ test("customer details never reach a public endpoint; admin finds, updates and e
   // Owner: dashboard, search, detail.
   await logIn(page, OWNER.username, OWNER.password);
   await expect(page.getByRole("list", { name: "Summary" })).toContainText("New enquiries");
-  await page.getByRole("navigation", { name: "Admin" }).getByRole("link", { name: "All enquiries" }).click();
+  await goTo(page, "Enquiries", "All enquiries");
   await page.getByLabel("Enquiry number or mobile").filter({ visible: true }).fill(mobileDigits.slice(-6));
   await page.getByRole("button", { name: "Search" }).click();
   await page.getByRole("link", { name: number }).click();

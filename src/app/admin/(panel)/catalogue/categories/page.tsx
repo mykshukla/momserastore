@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createCategoryAction, moveCategoryAction, setCategoryStatusAction } from "../../../catalogue-actions";
 import { ActionForm } from "../../../_ui/action-form";
+import { AddPanel, FilterSelect, listParams, matches, paginate, Pager, Toolbar } from "../../../_ui/data-table";
 import { ui } from "../../../_ui/styles";
 import { CategoryFields } from "./category-fields";
 import { db } from "@/db";
@@ -9,14 +10,25 @@ import { listCategories } from "@/modules/catalogue/categories";
 
 export const instant = false;
 
-export default async function CategoriesPage() {
+export default async function CategoriesPage({ searchParams }: PageProps<"/admin/catalogue/categories">) {
   const actor = await requireAdmin("categories.manage");
-  const categories = await listCategories(db, actor);
-  const siblings = (parentId: number | null) => categories.filter((c) => c.parentId === parentId);
+  const sp = await searchParams;
+  const { get, page, pageSize } = listParams(sp, 100); // the ordering screen: keep them on one page
+  const all = await listCategories(db, actor);
+  const siblings = (parentId: number | null) => all.filter((c) => c.parentId === parentId);
+  const shown = all.filter((c) => matches(get("q"), c.name) && (!get("status") || c.status === get("status")));
+  const { rows: categories, total } = paginate(shown, page, pageSize);
 
   return (
     <div className="space-y-6">
-      <h1 className={ui.h1}>Categories</h1>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <h1 className={ui.h1}>Categories</h1>
+        <AddPanel label="Add category">
+        <ActionForm action={createCategoryAction} submitLabel="Create category" resetOnSuccess className="space-y-4">
+          <CategoryFields parents={siblings(null)} />
+        </ActionForm>
+        </AddPanel>
+      </div>
 
       <section className={`${ui.card} overflow-x-auto`} aria-labelledby="all">
         <h2 id="all" className={ui.h2}>
@@ -25,6 +37,19 @@ export default async function CategoriesPage() {
         <p className="mt-1 text-sm text-neutral-700">
           The site shows them in this order. A hidden category also hides all its products and subcategories.
         </p>
+        <div className="mt-3">
+          <Toolbar label="Search and filter categories" search={get("q")} searchLabel="Search categories" clearHref="/admin/catalogue/categories">
+            <FilterSelect
+              id="status"
+              label="On site"
+              value={get("status")}
+              options={[
+                ["active", "Shown"],
+                ["inactive", "Hidden"],
+              ]}
+            />
+          </Toolbar>
+        </div>
         <table className={`${ui.table} mt-3`}>
           <thead>
             <tr>
@@ -70,18 +95,18 @@ export default async function CategoriesPage() {
                 </tr>
               );
             })}
+            {categories.length === 0 && (
+              <tr>
+                <td colSpan={4} className={`${ui.td} text-neutral-600`}>
+                  No categories match.
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
+        <Pager total={total} page={page} pageSize={pageSize} sp={sp} />
       </section>
 
-      <section className={ui.card} aria-labelledby="new">
-        <h2 id="new" className={ui.h2}>
-          New category
-        </h2>
-        <ActionForm action={createCategoryAction} submitLabel="Create category" resetOnSuccess className="mt-4 space-y-4">
-          <CategoryFields parents={siblings(null)} />
-        </ActionForm>
-      </section>
     </div>
   );
 }

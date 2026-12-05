@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { FilterSelect, listParams, Pager, Toolbar } from "../../../_ui/data-table";
 import { ui } from "../../../_ui/styles";
 import { db } from "@/db";
 import { listLoginAttempts } from "@/modules/audit/audit";
@@ -10,14 +10,28 @@ const dateTime = new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeSty
 
 export default async function LoginHistoryPage({ searchParams }: PageProps<"/admin/administrator/login-history">) {
   const actor = await requireAdmin("audit.view");
-  const { rows, page, hasMore } = await listLoginAttempts(db, actor, Number((await searchParams).page) || 1);
+  const sp = await searchParams;
+  const { get, page: p, pageSize: size } = listParams(sp);
+  const result = get("result") === "success" || get("result") === "failed" ? (get("result") as "success" | "failed") : undefined;
+  const { rows, total, page, pageSize } = await listLoginAttempts(db, actor, { q: get("q"), result, page: p, pageSize: size });
 
   return (
     <div className="space-y-6">
       <h1 className={ui.h1}>Login history</h1>
-      <section className={`${ui.card} overflow-x-auto`} aria-label="Login attempts">
+      <section className={`${ui.card} space-y-4 overflow-x-auto`} aria-label="Login attempts">
+        <Toolbar label="Search login history" search={get("q")} searchLabel="Search username or IP address" clearHref="/admin/administrator/login-history">
+          <FilterSelect
+            id="result"
+            label="Result"
+            value={get("result")}
+            options={[
+              ["success", "Logged in"],
+              ["failed", "Failed"],
+            ]}
+          />
+        </Toolbar>
         {rows.length === 0 ? (
-          <p className="text-sm text-neutral-700">No login attempts yet.</p>
+          <p className="text-sm text-neutral-700">No login attempts match.</p>
         ) : (
           <table className={ui.table}>
             <thead>
@@ -40,18 +54,7 @@ export default async function LoginHistoryPage({ searchParams }: PageProps<"/adm
             </tbody>
           </table>
         )}
-        <nav aria-label="Pages" className="mt-4 flex gap-4 text-sm">
-          {page > 1 && (
-            <Link href={`?page=${page - 1}`} className={ui.link}>
-              ← Newer
-            </Link>
-          )}
-          {hasMore && (
-            <Link href={`?page=${page + 1}`} className={ui.link}>
-              Older →
-            </Link>
-          )}
-        </nav>
+        <Pager total={total} page={page} pageSize={pageSize} sp={sp} />
       </section>
     </div>
   );

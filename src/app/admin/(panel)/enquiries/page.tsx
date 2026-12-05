@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { listParams, Pager } from "../../_ui/data-table";
 import { ui } from "../../_ui/styles";
 import { db } from "@/db";
 import { can } from "@/modules/auth/access";
@@ -14,10 +15,8 @@ export default async function EnquiriesPage({ searchParams }: PageProps<"/admin/
   const actor = await requireAdmin("enquiries.view");
   const sp = await searchParams;
   const query = Object.fromEntries(Object.entries(sp).filter((e): e is [string, string] => typeof e[1] === "string" && e[0] !== "page"));
-  const filters = enquiryFiltersFrom((k) => (typeof sp[k] === "string" ? (sp[k] as string) : undefined));
+  const filters = { ...enquiryFiltersFrom((k) => (typeof sp[k] === "string" ? (sp[k] as string) : undefined)), pageSize: listParams(sp).pageSize };
   const { rows, total, page, pageSize } = await listEnquiries(db, actor, filters);
-  const pages = Math.max(1, Math.ceil(total / pageSize));
-  const href = (p: number) => `?${new URLSearchParams({ ...query, page: String(p) })}`;
 
   return (
     <div className="space-y-6">
@@ -109,23 +108,7 @@ export default async function EnquiriesPage({ searchParams }: PageProps<"/admin/
             )}
           </tbody>
         </table>
-        {pages > 1 && (
-          <nav aria-label="Pages" className="mt-4 flex items-center gap-4 text-sm">
-            {page > 1 && (
-              <Link href={href(page - 1)} className={ui.link}>
-                ← Previous
-              </Link>
-            )}
-            <span>
-              Page {page} of {pages}
-            </span>
-            {page < pages && (
-              <Link href={href(page + 1)} className={ui.link}>
-                Next →
-              </Link>
-            )}
-          </nav>
-        )}
+        <Pager total={total} page={page} pageSize={pageSize} sp={sp} />
       </section>
     </div>
   );

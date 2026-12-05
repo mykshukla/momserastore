@@ -13,6 +13,7 @@ import {
   primaryKey,
   text,
   timestamp,
+  uniqueIndex,
   type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 
@@ -209,9 +210,31 @@ export const adminUser = pgTable(
     status: activeStatus("status").notNull().default("active"),
     mustChangePassword: boolean("must_change_password").notNull().default(true),
     lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
+    // D-021: contact and location details, all optional. Email is needed for "Forgot password".
+    mobile: text("mobile"), // +91XXXXXXXXXX
+    email: text("email"), // lower-cased
+    address: text("address"),
+    city: text("city"),
+    state: text("state"),
+    pincode: text("pincode"),
     ...timestamps,
   },
-  (t) => [index("admin_user_role_idx").on(t.roleId)],
+  (t) => [index("admin_user_role_idx").on(t.roleId), uniqueIndex("admin_user_email_idx").on(t.email)],
+);
+
+// D-021: "Forgot password" links. Only the SHA-256 of the token is stored; one use, 30 minutes.
+export const passwordReset = pgTable(
+  "password_reset",
+  {
+    id: text("id").primaryKey(), // SHA-256 of the emailed token
+    adminUserId: integer("admin_user_id")
+      .notNull()
+      .references(() => adminUser.id, { onDelete: "cascade" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("password_reset_user_idx").on(t.adminUserId)],
 );
 
 export const adminSession = pgTable(

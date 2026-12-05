@@ -1,10 +1,9 @@
-import { and, desc, eq, gte, lt, sql } from "drizzle-orm";
+import { and, count, desc, eq, gte, ilike, lt, or, sql } from "drizzle-orm";
 import type { DbOrTx } from "@/db";
 import { adminUser, auditLog, loginAttempt } from "@/db/schema";
 import { assertCan } from "@/modules/auth/access";
 import type { AdminActor } from "@/modules/auth/session";
 
-export const PAGE_SIZE = 50;
 
 /** Append one activity log entry. Never pass passwords, hashes or tokens in before/after. */
 export async function writeAudit(
@@ -21,12 +20,13 @@ export async function writeAudit(
   });
 }
 
-export type AuditFilters = { userId?: number; area?: string; from?: string; to?: string; page?: number };
+export type AuditFilters = { userId?: number; area?: string; from?: string; to?: string; page?: number; pageSize?: number };
 
 /** Activity log, newest first. `from`/`to` are YYYY-MM-DD dates (to is inclusive). */
 export async function listAudit(db: DbOrTx, actor: AdminActor, f: AuditFilters) {
   assertCan(actor, "audit.view");
   const page = Math.max(1, f.page ?? 1);
+  const pageSize = f.pageSize ?? 50;
   const where = and(
     f.userId ? eq(auditLog.actorAdminId, f.userId) : undefined,
     f.area ? eq(auditLog.entityType, f.area) : undefined,
@@ -48,9 +48,10 @@ export async function listAudit(db: DbOrTx, actor: AdminActor, f: AuditFilters) 
     .leftJoin(adminUser, eq(adminUser.id, auditLog.actorAdminId))
     .where(where)
     .orderBy(desc(auditLog.id))
-    .limit(PAGE_SIZE + 1)
-    .offset((page - 1) * PAGE_SIZE);
-  return { rows: rows.slice(0, PAGE_SIZE), page, hasMore: rows.length > PAGE_SIZE };
+    .limit(pageSize)
+    .offset((page - 1) * pageSize);
+  const [{ total }] = await db.select({ total: count() }).from(auditLog).where(where);
+  return { rows, total, page, pageSize };
 }
 
 export async function listAuditAreas(db: DbOrTx, actor: AdminActor) {
@@ -68,14 +69,26 @@ export async function listAuditActors(db: DbOrTx, actor: AdminActor) {
     .orderBy(adminUser.displayName);
 }
 
-export async function listLoginAttempts(db: DbOrTx, actor: AdminActor, page = 1) {
+export type LoginFilters = { q?: string; result?: "success" | "failed"; page?: number; pageSize?: number };
+
+/** Login history, newest first; `q` matches the username or IP address. */
+export async function listLoginAttempts(db: DbOrTx, actor: AdminActor, f: LoginFilters = {}) {
   assertCan(actor, "audit.view");
-  page = Math.max(1, page);
+  const page = Math.max(1, f.page ?? 1);
+  const pageSize = f.pageSize ?? 50;
+  const q = f.q?.trim().toLowerCase();
+  const like = q ? `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%` : "";
+  const where = and(
+    q ? or(ilike(loginAttempt.username, like), ilike(loginAttempt.ip, like)) : undefined,
+    f.result ? eq(loginAttempt.success, f.result === "success") : undefined,
+  );
   const rows = await db
     .select()
     .from(loginAttempt)
+    .where(where)
     .orderBy(desc(loginAttempt.id))
-    .limit(PAGE_SIZE + 1)
-    .offset((page - 1) * PAGE_SIZE);
-  return { rows: rows.slice(0, PAGE_SIZE), page, hasMore: rows.length > PAGE_SIZE };
+    .limit(pageSize)
+    .offset((page - 1) * pageSize);
+  const [{ total }] = await db.select({ total: count() }).from(loginAttempt).where(where);
+  return { rows, total, page, pageSize };
 }

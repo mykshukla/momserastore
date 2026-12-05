@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { listParams, Pager } from "../../../_ui/data-table";
 import { ui } from "../../../_ui/styles";
 import { db } from "@/db";
 import { listAudit, listAuditActors, listAuditAreas } from "@/modules/audit/audit";
@@ -17,17 +17,14 @@ export default async function ActivityLogPage({ searchParams }: PageProps<"/admi
     area: typeof sp.area === "string" && sp.area ? sp.area : undefined,
     from: isDate(sp.from) ? sp.from : undefined,
     to: isDate(sp.to) ? sp.to : undefined,
-    page: Number(sp.page) || 1,
+    page: listParams(sp).page,
+    pageSize: listParams(sp).pageSize,
   };
-  const [{ rows, page, hasMore }, actors, areas] = await Promise.all([
+  const [{ rows, total, page, pageSize }, actors, areas] = await Promise.all([
     listAudit(db, actor, filters),
     listAuditActors(db, actor),
     listAuditAreas(db, actor),
   ]);
-  const pageHref = (p: number) => {
-    const q = new URLSearchParams(Object.entries({ ...sp, page: String(p) }).filter(([, v]) => typeof v === "string") as [string, string][]);
-    return `?${q}`;
-  };
 
   return (
     <div className="space-y-6">
@@ -114,18 +111,7 @@ export default async function ActivityLogPage({ searchParams }: PageProps<"/admi
             </tbody>
           </table>
         )}
-        <nav aria-label="Pages" className="mt-4 flex gap-4 text-sm">
-          {page > 1 && (
-            <Link href={pageHref(page - 1)} className={ui.link}>
-              ← Newer
-            </Link>
-          )}
-          {hasMore && (
-            <Link href={pageHref(page + 1)} className={ui.link}>
-              Older →
-            </Link>
-          )}
-        </nav>
+        <Pager total={total} page={page} pageSize={pageSize} sp={sp} />
       </section>
     </div>
   );

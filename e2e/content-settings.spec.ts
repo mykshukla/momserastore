@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
-import { logIn, OWNER } from "./fixtures";
+import { logIn, OWNER, openAdd } from "./fixtures";
 
 const visible = (page: Page, label: string) => page.getByLabel(label, { exact: true }).filter({ visible: true });
 
@@ -45,8 +45,9 @@ test("the owner changes every piece of visible business text and setting without
   // Settings › Price ranges: an open-ended range.
   await page.goto("/admin/settings/price-ranges");
   const from = { phone: "2001", tablet: "4001", desktop: "3001" }[testInfo.project.name] ?? "5001";
-  await visible(page, "From (₹)").last().fill(from);
-  await page.getByRole("button", { name: "Add range" }).click();
+  await openAdd(page, "Add range");
+  await page.locator("#min-new").fill(from);
+  await page.getByRole("button", { name: "Save range" }).click();
   const rangeLabel = `₹${Number(from).toLocaleString("en-IN")}+`;
   await expect(page.getByRole("heading", { name: rangeLabel })).toBeVisible();
 

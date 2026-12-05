@@ -1,8 +1,9 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-import { logIn, OWNER } from "./fixtures";
+import { logIn, OWNER, openAdd } from "./fixtures";
 
 async function newCategory(page: Page, name: string) {
   await page.goto("/admin/catalogue/categories");
+  await openAdd(page, "Add category");
   await page.getByLabel("Name", { exact: true }).filter({ visible: true }).fill(name);
   await page.getByRole("button", { name: "Create category" }).click();
   const link = page.getByRole("link", { name, exact: true });

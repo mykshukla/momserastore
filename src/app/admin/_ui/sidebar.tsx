@@ -4,8 +4,8 @@ import { can } from "@/modules/auth/access";
 import type { Permission } from "@/modules/auth/permissions";
 import type { AdminActor } from "@/modules/auth/session";
 import { ActionForm } from "./action-form";
+import { NavGroup } from "./nav-group";
 import { NavLink } from "./nav-link";
-import { ui } from "./styles";
 
 type Item = { href: string; label: string; permission: Permission };
 
@@ -42,8 +42,7 @@ function Group({ title, items, actor }: { title: string; items: Item[]; actor: A
   const visible = items.filter((i) => can(actor, i.permission));
   if (visible.length === 0) return null;
   return (
-    <details open className="mt-2">
-      <summary className={`cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium text-white ${ui.focus}`}>{title}</summary>
+    <NavGroup title={title} hrefs={visible.map((i) => i.href)}>
       <ul className="mt-1 space-y-0.5">
         {visible.map((i) => (
           <li key={i.href}>
@@ -53,7 +52,7 @@ function Group({ title, items, actor }: { title: string; items: Item[]; actor: A
           </li>
         ))}
       </ul>
-    </details>
+    </NavGroup>
   );
 }
 

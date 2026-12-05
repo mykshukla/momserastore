@@ -5,27 +5,29 @@ import {
   resetPasswordAction,
   setUserStatusAction,
   signOutEverywhereAction,
+  updateUserDetailsAction,
 } from "../../../../actions";
 import { ActionForm } from "../../../../_ui/action-form";
 import { ui } from "../../../../_ui/styles";
+import { UserFields } from "../user-fields";
 import { db } from "@/db";
 import { requireAdmin } from "@/modules/auth/next";
 import { listRoles } from "@/modules/auth/roles";
-import { listUsers } from "@/modules/auth/users";
+import { getUser } from "@/modules/auth/users";
 
 export const instant = false;
 
-export default async function UserPage({ params }: PageProps<"/admin/administrator/users/[id]">) {
+export default async function UserPage({ params, searchParams }: PageProps<"/admin/administrator/users/[id]">) {
   const actor = await requireAdmin("users.manage");
   const id = Number((await params).id);
-  const [users, roles] = await Promise.all([listUsers(db, actor), listRoles(db, actor)]);
-  const user = users.find((u) => u.id === id);
+  if (!Number.isInteger(id)) notFound();
+  const [user, roles, sp] = await Promise.all([getUser(db, actor, id), listRoles(db, actor), searchParams]);
   if (!user) notFound();
   const locked = user.isOwner && !actor.isOwner; // only an Owner changes an Owner
   const assignable = roles.filter((r) => !r.isSystem || actor.isOwner);
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-3xl space-y-6">
       <Link href="/admin/administrator/users" className={`${ui.link} text-sm`}>
         ← Users
       </Link>
@@ -36,10 +38,25 @@ export default async function UserPage({ params }: PageProps<"/admin/administrat
         {user.roleName} · {user.status === "inactive" ? "Deactivated" : "Active"}
       </p>
 
+      {sp.added === "1" && (
+        <p role="status" className="rounded-md border border-green-300 bg-green-50 p-3 text-sm text-green-900">
+          User created. Give them their username and password privately; they&apos;ll choose a new password when they first log in.
+        </p>
+      )}
+
       {locked ? (
         <p className={ui.card}>Only an Owner can change an Owner.</p>
       ) : (
         <>
+          <section className={ui.card} aria-labelledby="details">
+            <h2 id="details" className={`${ui.h2} mb-4`}>
+              Details
+            </h2>
+            <ActionForm action={updateUserDetailsAction.bind(null, user.id)} submitLabel="Save details" className="space-y-6">
+              <UserFields user={user} />
+            </ActionForm>
+          </section>
+
           <section className={ui.card} aria-labelledby="role">
             <h2 id="role" className={ui.h2}>
               Role

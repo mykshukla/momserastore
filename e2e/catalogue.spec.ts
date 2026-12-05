@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import sharp from "sharp";
-import { logIn, OWNER } from "./fixtures";
+import { goTo, logIn, OWNER, openAdd } from "./fixtures";
 
 test("admin product API refuses a visitor without login, with the JSON envelope (SRS 12)", async ({ request }) => {
   const list = await request.get("/api/v1/admin/products");
@@ -15,10 +15,10 @@ test("admin product API refuses a visitor without login, with the JSON envelope 
 test("owner builds the catalogue: category, subcategory, products at ₹500 and above ₹1,000, images, publish", async ({ page }, testInfo) => {
   const tag = testInfo.project.name;
   await logIn(page, OWNER.username, OWNER.password);
-  const nav = page.getByRole("navigation", { name: "Admin" });
 
   // Category and subcategory (SRS 12: saved and displayed according to status and order).
-  await nav.getByRole("link", { name: "Categories" }).click();
+  await goTo(page, "Catalogue", "Categories");
+  await openAdd(page, "Add category");
   await field(page, "Name").fill(`Toys ${tag}`);
   await page.getByRole("button", { name: "Create category" }).click();
   await expect(page.getByRole("link", { name: `Toys ${tag}` })).toBeVisible();
@@ -29,7 +29,7 @@ test("owner builds the catalogue: category, subcategory, products at ₹500 and 
   await expect(subRow).toContainText("Shown");
 
   // A product at ₹500, with MRP; nothing in the form sets a maximum.
-  await nav.getByRole("link", { name: "Products" }).click();
+  await goTo(page, "Catalogue", "Products");
   await page.getByRole("link", { name: "Add product" }).click();
   const price = field(page, "Selling price (₹)");
   expect(await price.getAttribute("max")).toBeNull();
@@ -89,7 +89,7 @@ test("owner builds the catalogue: category, subcategory, products at ₹500 and 
   expect((await big.json()).data.sellingPrice).toBe("250000.00");
 
   // Search, filter and sort the list; the top category includes its subcategory's products.
-  await nav.getByRole("link", { name: "Products" }).click();
+  await goTo(page, "Catalogue", "Products");
   await field(page, "Category").selectOption({ label: `Toys ${tag}` });
   await field(page, "Sort").selectOption({ label: "Price: high to low" });
   await page.getByRole("button", { name: "Apply" }).click();

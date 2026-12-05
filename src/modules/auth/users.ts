@@ -1,22 +1,69 @@
-import { and, asc, eq, ne } from "drizzle-orm";
+import { and, asc, count, eq, ilike, ne, or, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import type { DbOrTx } from "@/db";
 import { adminUser, role } from "@/db/schema";
 import { writeAudit } from "@/modules/audit/audit";
 import { assertCan } from "./access";
 import { AppError } from "./errors";
+import { INDIAN_STATES } from "./indian-states";
+import { parseIndianMobile } from "@/modules/enquiries/mobile";
 import { generateTemporaryPassword, hashPassword, passwordProblem, verifyPassword } from "./password";
 import { revokeAllSessions, type AdminActor } from "./session";
 
-const newUserSchema = z.object({
+const optional = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .transform((v) => v || null);
+
+/** D-021: name, contact and location. Everything except the name is optional. */
+const detailsSchema = z.object({
+  displayName: z.string().trim().min(1, "Enter a name.").max(100),
+  mobile: z
+    .string()
+    .trim()
+    .transform((v, ctx) => {
+      if (!v) return null;
+      const m = parseIndianMobile(v);
+      if (!m) ctx.addIssue({ code: "custom", message: "Mobile: enter a 10-digit Indian mobile number." });
+      return m;
+    }),
+  email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .max(200)
+    .refine((v) => !v || z.email().safeParse(v).success, "Email: enter a valid email address.")
+    .transform((v) => v || null),
+  address: optional(300),
+  city: optional(80),
+  state: z
+    .string()
+    .trim()
+    .refine((v) => !v || (INDIAN_STATES as readonly string[]).includes(v), "Choose a state from the list.")
+    .transform((v) => v || null),
+  pincode: z
+    .string()
+    .trim()
+    .refine((v) => !v || /^[1-9]\d{5}$/.test(v), "Pincode: 6 digits.")
+    .transform((v) => v || null),
+});
+
+const newUserSchema = detailsSchema.extend({
   username: z
     .string()
     .trim()
     .toLowerCase()
     .regex(/^[a-z0-9._-]{3,50}$/, "Username: 3 to 50 letters, numbers, dots, dashes or underscores."),
-  displayName: z.string().trim().min(1, "Enter a name.").max(100),
   roleId: z.coerce.number().int().positive("Choose a role."),
+  password: z.string(),
 });
+
+// Fields left out count as blank.
+const BLANK = { mobile: "", email: "", address: "", city: "", state: "", pincode: "" };
+
+export type UserDetailsInput = Partial<Record<keyof z.input<typeof detailsSchema>, string>> & { displayName: string };
 
 function parse<T>(schema: z.ZodType<T>, input: unknown): T {
   const r = schema.safeParse(input);
@@ -53,46 +100,112 @@ async function ensureAnotherActiveOwner(db: DbOrTx, exceptUserId: number) {
   if (others.length === 0) throw new AppError("conflict", "There must always be at least one active Owner.");
 }
 
-export async function listUsers(db: DbOrTx, actor: AdminActor) {
+const userColumns = {
+  id: adminUser.id,
+  username: adminUser.username,
+  displayName: adminUser.displayName,
+  roleId: adminUser.roleId,
+  roleName: role.name,
+  isOwner: role.isSystem,
+  status: adminUser.status,
+  mustChangePassword: adminUser.mustChangePassword,
+  lastLoginAt: adminUser.lastLoginAt,
+  mobile: adminUser.mobile,
+  email: adminUser.email,
+  address: adminUser.address,
+  city: adminUser.city,
+  state: adminUser.state,
+  pincode: adminUser.pincode,
+};
+
+export type UserFilters = { q?: string; roleId?: number; status?: "active" | "inactive"; city?: string; page?: number; pageSize?: number };
+
+/** The Users table: search, filters and paging, done in SQL. */
+export async function listUsers(db: DbOrTx, actor: AdminActor, f: UserFilters = {}) {
   assertCan(actor, "users.manage");
-  return db
-    .select({
-      id: adminUser.id,
-      username: adminUser.username,
-      displayName: adminUser.displayName,
-      roleId: adminUser.roleId,
-      roleName: role.name,
-      isOwner: role.isSystem,
-      status: adminUser.status,
-      mustChangePassword: adminUser.mustChangePassword,
-      lastLoginAt: adminUser.lastLoginAt,
-    })
+  const where: SQL[] = [];
+  const q = f.q?.trim();
+  if (q) {
+    const like = `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+    where.push(or(ilike(adminUser.displayName, like), ilike(adminUser.username, like), ilike(adminUser.email, like), ilike(adminUser.mobile, like), ilike(adminUser.city, like))!);
+  }
+  if (f.roleId) where.push(eq(adminUser.roleId, f.roleId));
+  if (f.status) where.push(eq(adminUser.status, f.status));
+  if (f.city) where.push(ilike(adminUser.city, f.city));
+  const filter = where.length ? and(...where) : undefined;
+  const pageSize = f.pageSize ?? 20;
+  const page = Math.max(1, f.page ?? 1);
+  const [{ total }] = await db.select({ total: count() }).from(adminUser).where(filter);
+  const rows = await db
+    .select(userColumns)
     .from(adminUser)
     .innerJoin(role, eq(role.id, adminUser.roleId))
-    .orderBy(asc(adminUser.displayName));
+    .where(filter)
+    .orderBy(asc(adminUser.displayName), asc(adminUser.id))
+    .limit(pageSize)
+    .offset((page - 1) * pageSize);
+  return { rows, total, page, pageSize };
 }
 
-export async function createUser(db: DbOrTx, actor: AdminActor, input: { username: string; displayName: string; roleId: number | string }) {
+/** Cities in use, for the Users filter. */
+export async function listUserCities(db: DbOrTx, actor: AdminActor) {
   assertCan(actor, "users.manage");
-  const data = parse(newUserSchema, input);
+  const rows = await db.selectDistinct({ city: adminUser.city }).from(adminUser).orderBy(asc(adminUser.city));
+  return rows.map((r) => r.city).filter((c): c is string => Boolean(c));
+}
+
+export async function getUser(db: DbOrTx, actor: AdminActor, userId: number) {
+  assertCan(actor, "users.manage");
+  const [u] = await db.select(userColumns).from(adminUser).innerJoin(role, eq(role.id, adminUser.roleId)).where(eq(adminUser.id, userId));
+  return u ?? null;
+}
+
+async function ensureEmailFree(db: DbOrTx, email: string | null, exceptUserId?: number) {
+  if (!email) return;
+  const [taken] = await db
+    .select({ id: adminUser.id })
+    .from(adminUser)
+    .where(exceptUserId ? and(eq(adminUser.email, email), ne(adminUser.id, exceptUserId)) : eq(adminUser.email, email));
+  if (taken) throw new AppError("conflict", "Another user already has that email.");
+}
+
+/** D-021: the admin types the first password; the user must change it at first login. */
+export async function createUser(db: DbOrTx, actor: AdminActor, input: UserDetailsInput & { username: string; roleId: number | string; password: string }) {
+  assertCan(actor, "users.manage");
+  const { password, ...data } = parse(newUserSchema, { ...BLANK, ...input });
+  const problem = passwordProblem(password);
+  if (problem) throw new AppError("invalid", `Password: ${problem}`);
   const r = await loadRole(db, data.roleId);
   if (r.isSystem && !actor.isOwner) throw new AppError("forbidden", "Only an Owner can give the Owner role.");
   const [taken] = await db.select({ id: adminUser.id }).from(adminUser).where(eq(adminUser.username, data.username));
   if (taken) throw new AppError("conflict", "That username is already taken.");
+  await ensureEmailFree(db, data.email);
 
-  const temporaryPassword = generateTemporaryPassword();
   const [user] = await db
     .insert(adminUser)
-    .values({ ...data, passwordHash: await hashPassword(temporaryPassword), mustChangePassword: true })
+    .values({ ...data, passwordHash: await hashPassword(password), mustChangePassword: true })
     .returning();
   await writeAudit(db, {
     actorAdminId: actor.id,
     action: "user.create",
     entityType: "user",
     entityId: user.id,
-    after: { username: user.username, displayName: user.displayName, role: r.name },
+    after: { username: user.username, displayName: user.displayName, role: r.name, email: user.email, city: user.city },
   });
-  return { user, temporaryPassword };
+  return { user };
+}
+
+/** Edits name, contact and location. Username, role and password have their own actions. */
+export async function updateUserDetails(db: DbOrTx, actor: AdminActor, userId: number, input: UserDetailsInput) {
+  assertCan(actor, "users.manage");
+  const data = parse(detailsSchema, { ...BLANK, ...input });
+  return db.transaction(async (tx) => {
+    const target = await loadTarget(tx, actor, userId);
+    await ensureEmailFree(tx, data.email, userId);
+    await tx.update(adminUser).set(data).where(eq(adminUser.id, userId));
+    const before = Object.fromEntries(Object.keys(data).map((k) => [k, target.user[k as keyof typeof data]]));
+    await writeAudit(tx, { actorAdminId: actor.id, action: "user.update", entityType: "user", entityId: userId, before, after: data });
+  });
 }
 
 export async function changeUserRole(db: DbOrTx, actor: AdminActor, userId: number, roleId: number) {

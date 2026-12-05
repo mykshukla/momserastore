@@ -6,6 +6,7 @@ import {
   updatePriceRangeAction,
 } from "../../../settings-actions";
 import { ActionForm } from "../../../_ui/action-form";
+import { AddPanel } from "../../../_ui/data-table";
 import { ui } from "../../../_ui/styles";
 import { db } from "@/db";
 import { requireAdmin } from "@/modules/auth/next";
@@ -50,7 +51,14 @@ export default async function PriceRangesPage() {
   const ranges = await listPriceRanges(db, actor);
   return (
     <div className="space-y-6">
-      <h1 className={ui.h1}>Price ranges</h1>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <h1 className={ui.h1}>Price ranges</h1>
+        <AddPanel label="Add range">
+          <ActionForm action={createPriceRangeAction} submitLabel="Save range" resetOnSuccess className="grid gap-3 sm:grid-cols-5 sm:items-end">
+            <RangeFields id="new" />
+          </ActionForm>
+        </AddPanel>
+      </div>
       <p className="text-sm text-neutral-700">Shown on the home page and on Shop by price, in this order. Leave &quot;To&quot; blank for &quot;and above&quot;.</p>
       <ul className="space-y-3">
         {ranges.map((r, i) => (
@@ -75,14 +83,6 @@ export default async function PriceRangesPage() {
           </li>
         ))}
       </ul>
-      <section className={ui.card} aria-labelledby="new-range">
-        <h2 id="new-range" className={ui.h2}>
-          New range
-        </h2>
-        <ActionForm action={createPriceRangeAction} submitLabel="Add range" resetOnSuccess className="mt-3 grid gap-3 sm:grid-cols-5 sm:items-end">
-          <RangeFields id="new" />
-        </ActionForm>
-      </section>
     </div>
   );
 }

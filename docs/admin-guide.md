@@ -13,8 +13,12 @@ You confirm every order yourself by WhatsApp or phone.
 ## 1. Logging in
 
 - Go to `/admin`, enter your **username** and **password**, and press **Log in**.
-- New staff get a **temporary password** from the Owner. The first time, the panel asks you to
-  choose your own password (at least 10 characters).
+- New staff get a **first password** from the Owner. The first time, the panel asks you to
+  choose your own password (at least 10 characters). The eye button next to a password shows what
+  you typed.
+- **Forgot password?** (on the login page): enter your username or email and you get an email
+  with a link that works once, for 30 minutes. This needs an email address on your user and the
+  site's mail server to be set up; otherwise ask an Owner to reset your password.
 - After too many wrong passwords, logging in is blocked for a while (15 minutes to start with).
   Wait, or ask the Owner.
 - You stay logged in for 12 hours (the Owner can change this). Press **Log out** at the bottom of
@@ -128,11 +132,15 @@ before you share the website.
 
 ## 8. People and rights (Owner)
 
+Menus in the sidebar start closed: click a menu name to open it. Lists (users, products,
+enquiries, roles, categories, logs) have a search box, filters, a "Rows" choice and page numbers.
+
 **Administrator** menu:
 
-- **Users**: add a person (they get a temporary password, shown once: give it to them
-  privately), change their role, reset their password, sign them out everywhere, or deactivate
-  them. Nobody can deactivate themselves, and there is always at least one active Owner.
+- **Users**: **+ Add user** opens a form for name, username, mobile, email, role, address, city,
+  state, pincode and a first password (give it to them privately; they change it at first login).
+  On a user's page you can edit their details, change their role, reset their password, sign them
+  out everywhere, or deactivate them. Nobody can deactivate themselves, and there is always at least one active Owner.
 - **Roles**: create your own roles (for example "Weekend helper") and choose what each can do.
 - **Rights**: all roles and their rights on one screen.
 - **Activity log**: who changed what, and when. It cannot be edited.

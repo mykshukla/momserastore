@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { createRoleAction } from "../../../actions";
 import { ActionForm } from "../../../_ui/action-form";
+import { AddPanel, listParams, matches, paginate, Pager, Toolbar } from "../../../_ui/data-table";
 import { PermissionCheckboxes } from "../../../_ui/permission-checkboxes";
 import { ui } from "../../../_ui/styles";
 import { db } from "@/db";
@@ -9,18 +10,45 @@ import { listRoles } from "@/modules/auth/roles";
 
 export const instant = false;
 
-export default async function RolesPage() {
+export default async function RolesPage({ searchParams }: PageProps<"/admin/administrator/roles">) {
   const actor = await requireAdmin("roles.manage");
-  const roles = await listRoles(db, actor);
+  const sp = await searchParams;
+  const { get, page, pageSize } = listParams(sp);
+  const all = (await listRoles(db, actor)).filter((r) => matches(get("q"), r.name, r.description));
+  const { rows: roles, total } = paginate(all, page, pageSize);
 
   return (
     <div className="space-y-6">
-      <h1 className={ui.h1}>Roles</h1>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <h1 className={ui.h1}>Roles</h1>
+        <AddPanel label="Add role">
+        <ActionForm action={createRoleAction} submitLabel="Create role" className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="name" className={ui.label}>
+                Name
+              </label>
+              <input id="name" name="name" required maxLength={50} className={ui.input} />
+            </div>
+            <div>
+              <label htmlFor="description" className={ui.label}>
+                Description (optional)
+              </label>
+              <input id="description" name="description" maxLength={200} className={ui.input} />
+            </div>
+          </div>
+          <PermissionCheckboxes name="permissions" checked={[]} />
+        </ActionForm>
+        </AddPanel>
+      </div>
 
       <section className={`${ui.card} overflow-x-auto`} aria-labelledby="all-roles">
         <h2 id="all-roles" className={ui.h2}>
           All roles
         </h2>
+        <div className="mt-3">
+          <Toolbar label="Search roles" search={get("q")} searchLabel="Search roles" clearHref="/admin/administrator/roles" />
+        </div>
         <table className={`${ui.table} mt-3`}>
           <thead>
             <tr>
@@ -50,30 +78,9 @@ export default async function RolesPage() {
             ))}
           </tbody>
         </table>
+        <Pager total={total} page={page} pageSize={pageSize} sp={sp} />
       </section>
 
-      <section className={ui.card} aria-labelledby="new-role">
-        <h2 id="new-role" className={ui.h2}>
-          New role
-        </h2>
-        <ActionForm action={createRoleAction} submitLabel="Create role" className="mt-4 space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <label htmlFor="name" className={ui.label}>
-                Name
-              </label>
-              <input id="name" name="name" required maxLength={50} className={ui.input} />
-            </div>
-            <div>
-              <label htmlFor="description" className={ui.label}>
-                Description (optional)
-              </label>
-              <input id="description" name="description" maxLength={200} className={ui.input} />
-            </div>
-          </div>
-          <PermissionCheckboxes name="permissions" checked={[]} />
-        </ActionForm>
-      </section>
     </div>
   );
 }

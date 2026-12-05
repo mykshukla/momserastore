@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { listParams, Pager } from "../../../_ui/data-table";
 import { ui } from "../../../_ui/styles";
 import { AVAILABILITY_LABEL, CategoryOptions, rupees, STATUS_LABEL, StatusBadge } from "../_shared";
 import { db } from "@/db";
@@ -14,14 +15,9 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/c
   const actor = await requireAdmin("products.view");
   const sp = await searchParams;
   const get = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : undefined);
-  const filters = productFiltersFrom(get);
+  const filters = { ...productFiltersFrom(get), pageSize: listParams(sp).pageSize };
   const [{ rows, total, page, pageSize }, categories] = await Promise.all([listProducts(db, actor, filters), listCategories(db, actor)]);
   const canEdit = can(actor, "products.edit");
-  const pages = Math.max(1, Math.ceil(total / pageSize));
-  const pageHref = (p: number) => {
-    const q = new URLSearchParams(Object.entries({ ...sp, page: String(p) }).filter(([, v]) => typeof v === "string") as [string, string][]);
-    return `?${q}`;
-  };
 
   return (
     <div className="space-y-6">
@@ -163,23 +159,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/admin/c
             )}
           </tbody>
         </table>
-        {pages > 1 && (
-          <nav aria-label="Pages" className="mt-4 flex items-center gap-4 text-sm">
-            {page > 1 && (
-              <Link href={pageHref(page - 1)} className={ui.link}>
-                ← Previous
-              </Link>
-            )}
-            <span>
-              Page {page} of {pages}
-            </span>
-            {page < pages && (
-              <Link href={pageHref(page + 1)} className={ui.link}>
-                Next →
-              </Link>
-            )}
-          </nav>
-        )}
+        <Pager total={total} page={page} pageSize={pageSize} sp={sp} />
       </section>
     </div>
   );

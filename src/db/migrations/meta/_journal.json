@@ -43,6 +43,13 @@
       "when": 1796100884912,
       "tag": "0005_design_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796485388917,
+      "tag": "0006_user_details_reset",
+      "breakpoints": true
     }
   ]
 }

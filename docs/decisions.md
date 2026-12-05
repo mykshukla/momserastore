@@ -448,3 +448,28 @@ with its date and who made it. Library choices go here too (CLAUDE.md, "Stack").
 ## Open questions (owner to answer before the step named)
 
 None at the moment.
+
+### D-021 Admin users, forgot password and list tables (5 Dec 2026)
+
+- Decided by: owner (asked for in chat, with a mockup). Additions beyond the SRS.
+- Users get contact and location details: mobile (Indian, stored as +91…), email (unique,
+  lower-cased), address, city, state (fixed list of states and union territories) and pincode.
+  All optional except the name. Changes go to the activity log (`user.update`).
+- Replaces part of D-001/D-006: when adding a user, the admin types the first password (with
+  confirm). The user must still change it at first login. "Reset password" on a user's page still
+  gives a one-time temporary password.
+- Forgot password: the login page links to a form that takes a username or email. If the account is
+  active and has an email, a one-use link valid for 30 minutes is emailed (at most 3 an hour per
+  user); only its SHA-256 is stored (`password_reset`). The answer is the same whether or not the
+  account exists. Using the link sets the password, closes other open links and signs the user out
+  everywhere. Needs `SMTP_URL`; without it no email is sent and the failure is logged without the
+  address. Users without an email ask an Owner.
+- Password fields have a show/hide (eye) button.
+- Admin lists share one set of controls: search, filters, "Showing x–y of n", rows per page
+  (10–200) and numbered pages, all in the URL. Users, Login history and Activity log filter and
+  page in SQL; Roles and Categories filter and page in memory (short lists; Categories shows 100 per
+  page because it is also the ordering screen). Price ranges and Content pages stay as short
+  ordered lists without paging.
+- "Add" forms on Users (own page), Roles, Categories and Price ranges open from an "+ Add …"
+  button at the top instead of sitting open at the bottom.
+- Sidebar menus start closed; the menu holding the current page opens itself.

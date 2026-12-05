@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { changePasswordAction } from "../actions";
 import { ActionForm } from "../_ui/action-form";
+import { PasswordInput } from "../_ui/password-input";
 import { ui } from "../_ui/styles";
 import { getCurrentAdmin } from "@/modules/auth/next";
 import { PASSWORD_MIN_LENGTH } from "@/modules/auth/password";
@@ -26,22 +27,19 @@ export default async function ChangePasswordPage() {
             <label htmlFor="currentPassword" className={ui.label}>
               Current password
             </label>
-            <input id="currentPassword" name="currentPassword" type="password" autoComplete="current-password" required className={ui.input} />
+            <PasswordInput id="currentPassword" name="currentPassword" autoComplete="current-password" required />
           </div>
           <div>
             <label htmlFor="newPassword" className={ui.label}>
               New password
             </label>
-            <input
+            <PasswordInput
               id="newPassword"
               name="newPassword"
-              type="password"
               autoComplete="new-password"
               minLength={PASSWORD_MIN_LENGTH}
               required
-              aria-describedby="newPasswordHint"
-              className={ui.input}
-            />
+              aria-describedby="newPasswordHint" />
             <p id="newPasswordHint" className={ui.hint}>
               At least {PASSWORD_MIN_LENGTH} characters.
             </p>
@@ -50,15 +48,12 @@ export default async function ChangePasswordPage() {
             <label htmlFor="confirmPassword" className={ui.label}>
               New password again
             </label>
-            <input
+            <PasswordInput
               id="confirmPassword"
               name="confirmPassword"
-              type="password"
               autoComplete="new-password"
               minLength={PASSWORD_MIN_LENGTH}
-              required
-              className={ui.input}
-            />
+              required />
           </div>
         </ActionForm>
       </div>

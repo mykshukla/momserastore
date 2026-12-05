@@ -4,7 +4,7 @@ import { logIn, OWNER } from "./fixtures";
 
 // SRS 9.1: automated WCAG 2.1 A and AA checks on every kind of page, at phone, tablet and desktop widths.
 const PUBLIC = ["/", "/products", "/shop-by-price", "/category/stationery-school-supplies", "/enquiry-list", "/enquiry", "/bulk-enquiry", "/about-us", "/contact-us", "/privacy-policy"];
-const ADMIN = ["/admin", "/admin/catalogue/products", "/admin/catalogue/products/new", "/admin/catalogue/categories", "/admin/enquiries", "/admin/settings/enquiry-rules", "/admin/content/home", "/admin/administrator/users"];
+const ADMIN = ["/admin", "/admin/catalogue/products", "/admin/catalogue/products/new", "/admin/catalogue/categories", "/admin/enquiries", "/admin/settings/enquiry-rules", "/admin/content/home", "/admin/administrator/users", "/admin/administrator/users/new", "/admin/administrator/roles", "/admin/administrator/login-history"];
 
 const scan = (page: import("@playwright/test").Page) => new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
 const summary = (r: Awaited<ReturnType<typeof scan>>) => r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`);
@@ -21,8 +21,10 @@ test("public pages have no automatically detectable accessibility problems", asy
 });
 
 test("admin pages have no automatically detectable accessibility problems", async ({ page }) => {
-  await page.goto("/admin/login");
-  expect(summary(await scan(page)), "/admin/login").toEqual([]);
+  for (const path of ["/admin/login", "/admin/forgot-password", "/admin/reset-password?token=x"]) {
+    await page.goto(path);
+    expect(summary(await scan(page)), path).toEqual([]);
+  }
   await logIn(page, OWNER.username, OWNER.password);
   for (const path of ADMIN) {
     await page.goto(path);

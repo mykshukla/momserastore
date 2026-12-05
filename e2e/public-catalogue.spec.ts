@@ -1,9 +1,10 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-import { logIn, OWNER } from "./fixtures";
+import { logIn, OWNER, openAdd } from "./fixtures";
 
 /** Owner creates a category in the admin and returns its id. */
 async function newCategory(page: Page, name: string) {
   await page.goto("/admin/catalogue/categories");
+  await openAdd(page, "Add category");
   await page.getByLabel("Name", { exact: true }).filter({ visible: true }).fill(name);
   await page.getByRole("button", { name: "Create category" }).click();
   const link = page.getByRole("link", { name, exact: true });
@@ -78,6 +79,7 @@ test("only published products in shown categories reach the public pages and API
 
   // Hiding the category hides its products and its page (D-007).
   await page.goto("/admin/catalogue/categories");
+  await openAdd(page, "Add category");
   page.once("dialog", (d) => d.accept());
   await page.getByRole("row", { name: new RegExp(`Stationery ${tag}`) }).getByRole("button", { name: "Hide" }).click();
   await expect(page.getByRole("row", { name: new RegExp(`Stationery ${tag}`) })).toContainText("Hidden");

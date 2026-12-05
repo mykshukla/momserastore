@@ -16,3 +16,17 @@ export async function logOut(page: Page) {
   await page.getByRole("button", { name: "Log out" }).click();
   await expect(page).toHaveURL(/\/admin\/login$/);
 }
+
+/** Sidebar menus start closed (D-021): open one, then click a link in it. */
+export async function goTo(page: Page, menu: string, link: string) {
+  const nav = page.getByRole("navigation", { name: "Admin" });
+  const group = nav.locator("details").filter({ has: page.locator("summary", { hasText: menu }) });
+  if (!(await group.evaluate((d: HTMLDetailsElement) => d.open))) await group.locator("summary").click();
+  await group.getByRole("link", { name: link, exact: true }).click();
+}
+
+/** Opens an "+ Add …" panel at the top of a list page (D-021). */
+export async function openAdd(page: Page, label: string) {
+  const panel = page.locator("details").filter({ has: page.locator("summary", { hasText: label }) });
+  if (!(await panel.evaluate((d: HTMLDetailsElement) => d.open))) await panel.locator("summary").click();
+}

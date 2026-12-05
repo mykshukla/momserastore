@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { logIn, logOut, OWNER } from "./fixtures";
+import { goTo, logIn, logOut, OWNER } from "./fixtures";
 
 const ADMIN_PAGES = [
   "/admin",
@@ -55,14 +55,27 @@ test("owner adds a staff user; staff must change the temporary password and sees
   // Owner creates the user.
   await logIn(page, OWNER.username, OWNER.password);
   await expect(page.getByRole("heading", { name: "Welcome, E2E Owner" })).toBeVisible();
-  const nav = page.getByRole("navigation", { name: "Admin" });
-  await nav.getByRole("link", { name: "Users" }).click();
-  await page.getByLabel("Name", { exact: true }).fill("Amit");
-  await page.getByLabel("Username", { exact: true }).fill(username);
-  await page.getByLabel("Role").selectOption({ label: "Enquiry staff" });
-  await page.getByRole("button", { name: "Add user" }).click();
-  const temporary = (await page.locator("output").textContent())!.trim();
-  expect(temporary).toMatch(/^[A-Za-z0-9]{14}$/);
+  await goTo(page, "Administrator", "Users");
+  await page.getByRole("link", { name: "Add user" }).click();
+  await page.waitForURL(/\/users\/new$/);
+  // Next keeps the previous page hidden in the DOM, so only visible fields count.
+  const f = (label: string) => page.getByLabel(label, { exact: true }).filter({ visible: true });
+  const temporary = "amit first password";
+  await f("Full name").fill("Amit");
+  await f("Username (used to log in)").fill(username);
+  await f("Mobile (optional)").fill("98765 43210");
+  await f("Email (needed for Forgot password)").fill(`${username}@example.com`);
+  await f("Role").selectOption({ label: "Enquiry staff" });
+  await f("City").fill("Pune");
+  await f("State").selectOption("Maharashtra");
+  await f("Password").fill(temporary);
+  await page.getByRole("button", { name: "Show password" }).filter({ visible: true }).first().click();
+  await expect(f("Password")).toHaveAttribute("type", "text");
+  await f("Confirm password").fill(temporary);
+  await page.getByRole("button", { name: "Save user" }).click();
+  await expect(page.getByText("User created.")).toBeVisible();
+  await page.goto(`/admin/administrator/users?q=${username}`);
+  await expect(page.getByRole("row").filter({ hasText: username })).toContainText("Pune, Maharashtra");
   await logOut(page);
 
   // Staff logs in with the temporary password and is made to change it.
